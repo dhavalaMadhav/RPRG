@@ -179,7 +179,7 @@ export function UsersListPage() {
                 {(r.permissions || []).map((p) => (
                   <span
                     key={p}
-                    className="px-1.5 py-0.5 rounded bg-surface border border-line text-[10px] font-mono text-ink-secondary"
+                    className="px-2 py-0.5 rounded-[4px] bg-surface border border-line text-[12px] font-mono text-ink-secondary"
                   >
                     {p}
                   </span>

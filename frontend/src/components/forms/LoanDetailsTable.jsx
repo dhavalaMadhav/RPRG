@@ -101,7 +101,7 @@ export function LoanDetailsTable({ loans = [], banks = [], onChange }) {
                     placeholder="To be confirmed by lender"
                   />
                   {!row.emi && (
-                    <p className="text-[11px] text-warning mt-1">
+                    <p className="text-[12px] text-warning mt-1">
                       Status: To be confirmed by lender (not set to ₹0)
                     </p>
                   )}

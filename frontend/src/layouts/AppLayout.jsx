@@ -44,7 +44,6 @@ export function AppLayout() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
-  // Ctrl+K / Cmd+K shortcut
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -156,17 +155,12 @@ export function AppLayout() {
   const SidebarContent = ({ isMobile = false }) => (
     <div className="flex flex-col h-full bg-surface border-r border-line">
       <div className="h-16 px-4 flex items-center justify-between border-b border-line shrink-0">
-        <Link to="/dashboard" className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-ink-primary text-surface flex items-center justify-center font-bold text-sm shrink-0">
-            R
-          </div>
+        <Link to="/dashboard" className="flex items-baseline gap-2.5 min-w-0">
+          <span className="text-[22px] font-bold tracking-[-1px] text-accent leading-none">
+            RPRG
+          </span>
           {(!collapsed || isMobile) && (
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-ink-primary truncate leading-tight">
-                RPRG Portal
-              </p>
-              <p className="text-[11px] text-ink-muted truncate leading-tight">ATFMS</p>
-            </div>
+            <span className="text-[12px] text-ink-muted truncate leading-none">ATFMS</span>
           )}
         </Link>
         {!isMobile && (
@@ -174,21 +168,25 @@ export function AppLayout() {
             type="button"
             onClick={() => setCollapsed((c) => !c)}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="p-1.5 rounded-lg text-ink-muted hover:text-ink-primary hover:bg-surface-secondary"
+            className="p-1.5 rounded-[6px] text-ink-muted hover:text-ink-primary hover:bg-surface-hover transition-colors"
           >
-            {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+            {collapsed ? (
+              <PanelLeftOpen className="w-[18px] h-[18px]" strokeWidth={1.75} />
+            ) : (
+              <PanelLeftClose className="w-[18px] h-[18px]" strokeWidth={1.75} />
+            )}
           </button>
         )}
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Main Navigation">
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="Main Navigation">
         {navGroups.map((group) => {
           const visibleItems = group.items.filter((i) => i.visible);
           if (visibleItems.length === 0) return null;
           return (
             <div key={group.title}>
               {(!collapsed || isMobile) && (
-                <p className="px-2.5 mb-1.5 text-[11px] font-semibold text-ink-muted tracking-wide uppercase">
+                <p className="px-2.5 mb-2 text-[12px] font-bold text-ink-muted tracking-wide">
                   {group.title}
                 </p>
               )}
@@ -202,14 +200,14 @@ export function AppLayout() {
                       title={collapsed && !isMobile ? item.label : undefined}
                       className={({ isActive }) =>
                         clsx(
-                          'flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-[14px] font-medium transition-colors duration-150',
+                          'flex items-center gap-3 px-2.5 h-10 rounded-[6px] text-[15px] font-normal transition-colors duration-[150ms] ease-swiss-out',
                           isActive
-                            ? 'bg-accent/10 text-accent'
-                            : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-secondary'
+                            ? 'bg-surface-selected text-ink-primary font-bold border-l-2 border-accent rounded-l-none'
+                            : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
                         )
                       }
                     >
-                      <Icon className="w-4 h-4 shrink-0" />
+                      <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
                       {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
                     </NavLink>
                   );
@@ -220,27 +218,27 @@ export function AppLayout() {
         })}
       </nav>
 
-      <div className="border-t border-line p-3 shrink-0 space-y-2">
+      <div className="border-t border-line p-3 shrink-0 space-y-2.5">
         <div className="flex items-center gap-2.5 px-1.5 py-1">
-          <div className="w-8 h-8 rounded-full bg-accent/15 text-accent font-semibold text-xs flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-[6px] bg-surface-secondary border border-line text-ink-primary font-bold text-[12px] flex items-center justify-center shrink-0">
             {(user?.fullName || 'U').slice(0, 2).toUpperCase()}
           </div>
           {(!collapsed || isMobile) && (
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-ink-primary truncate">{user?.fullName}</p>
-              <p className="text-[11px] text-ink-muted truncate">{user?.role}</p>
+              <p className="text-[13px] font-bold text-ink-primary truncate">{user?.fullName}</p>
+              <p className="text-[12px] text-ink-muted truncate">{user?.role}</p>
             </div>
           )}
         </div>
         {(!collapsed || isMobile) && (
-          <div className="flex items-center justify-between px-1.5">
-            <span className="text-[11px] text-ink-muted">Powered by Halftone Systems</span>
+          <div className="flex items-center justify-between px-1.5 pt-1 border-t border-divider">
+            <span className="text-[12px] text-ink-muted">Halftone Systems</span>
             <button
               type="button"
               onClick={handleLogout}
-              className="text-xs text-danger hover:underline inline-flex items-center gap-1"
+              className="text-[13px] text-danger hover:underline inline-flex items-center gap-1.5"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} />
               Sign out
             </button>
           </div>
@@ -254,7 +252,7 @@ export function AppLayout() {
       {/* Desktop Sidebar */}
       <aside
         className={clsx(
-          'hidden lg:block shrink-0 transition-all duration-200 no-print',
+          'hidden lg:block shrink-0 transition-all duration-200 ease-swiss-out no-print',
           collapsed ? 'w-[72px]' : 'w-[248px]'
         )}
       >
@@ -266,17 +264,17 @@ export function AppLayout() {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex no-print">
-          <div className="fixed inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
+          <div className="fixed inset-0 bg-black/35" onClick={() => setMobileOpen(false)} />
           <div className="relative w-64 max-w-[80vw] h-full z-10">
             <SidebarContent isMobile />
           </div>
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="relative z-10 m-3 p-2 h-9 w-9 rounded-full bg-surface text-ink-primary"
+            className="relative z-10 m-3 p-2 h-9 w-9 rounded-[6px] bg-surface border border-line text-ink-primary"
             aria-label="Close navigation"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={1.75} />
           </button>
         </div>
       )}
@@ -289,21 +287,21 @@ export function AppLayout() {
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 rounded-lg text-ink-secondary hover:bg-surface-secondary"
+              className="lg:hidden p-2 rounded-[6px] text-ink-secondary hover:bg-surface-hover"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-5 h-5" strokeWidth={1.75} />
             </button>
 
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="flex items-center gap-2.5 h-9 px-3 rounded-[9px] bg-surface-secondary border border-line text-sm text-ink-muted hover:border-line-strong w-full max-w-md transition-colors"
+              className="flex items-center gap-2.5 h-10 px-3.5 rounded-[6px] bg-surface-secondary border border-line text-[14px] text-ink-muted hover:border-line-strong w-full max-w-md transition-colors duration-[150ms]"
             >
-              <Search className="w-4 h-4 shrink-0" />
+              <Search className="w-4 h-4 shrink-0" strokeWidth={1.75} />
               <span className="truncate flex-1 text-left">
                 Search proposals, properties, survey no., owners...
               </span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[11px] bg-surface border border-line rounded">
+              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[12px] bg-surface border border-line rounded-[4px]">
                 Ctrl K
               </kbd>
             </button>
@@ -314,9 +312,13 @@ export function AppLayout() {
               type="button"
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               aria-label="Toggle color theme"
-              className="p-2 rounded-lg text-ink-secondary hover:text-ink-primary hover:bg-surface-secondary"
+              className="p-2 rounded-[6px] text-ink-secondary hover:text-ink-primary hover:bg-surface-hover transition-colors"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === 'dark' ? (
+                <Sun className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              ) : (
+                <Moon className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              )}
             </button>
 
             {/* Notifications */}
@@ -325,32 +327,34 @@ export function AppLayout() {
                 type="button"
                 onClick={() => setNotifOpen((v) => !v)}
                 aria-label="Notifications"
-                className="p-2 rounded-lg text-ink-secondary hover:text-ink-primary hover:bg-surface-secondary relative"
+                className="p-2 rounded-[6px] text-ink-secondary hover:text-ink-primary hover:bg-surface-hover relative transition-colors"
               >
-                <Bell className="w-4 h-4" />
+                <Bell className="w-[18px] h-[18px]" strokeWidth={1.75} />
                 {unreadCount > 0 && (
                   <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent" />
                 )}
               </button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 bg-surface border border-line rounded-xl shadow-xl p-3 z-40">
-                  <div className="flex items-center justify-between pb-2 border-b border-line">
-                    <span className="text-xs font-semibold text-ink-primary">Notifications</span>
-                    <span className="text-[11px] text-ink-muted">{unreadCount} unread</span>
+                <div className="absolute right-0 mt-2 w-80 bg-surface border border-line rounded-[8px] shadow-xl p-3 z-40">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-divider">
+                    <span className="text-[13px] font-bold text-ink-primary">Notifications</span>
+                    <span className="text-[12px] text-ink-muted">{unreadCount} unread</span>
                   </div>
-                  <div className="max-h-72 overflow-y-auto divide-y divide-line">
+                  <div className="max-h-72 overflow-y-auto divide-y divide-divider">
                     {notifications.length === 0 ? (
-                      <p className="py-6 text-center text-xs text-ink-muted">No notifications</p>
+                      <p className="py-6 text-center text-[13px] text-ink-muted">No notifications</p>
                     ) : (
                       notifications.map((n) => (
                         <div
                           key={n.id}
                           onClick={() => !n.isRead && markReadMut.mutate(n.id)}
-                          className="py-2.5 px-1 cursor-pointer hover:bg-surface-secondary rounded"
+                          className="py-2.5 px-1.5 cursor-pointer hover:bg-surface-hover rounded-[4px]"
                         >
-                          <p className="text-xs font-medium text-ink-primary">{n.title}</p>
-                          <p className="text-[11px] text-ink-secondary mt-0.5">{n.message}</p>
-                          <p className="text-[11px] text-ink-muted mt-1">{formatDate(n.createdAt, { includeTime: true })}</p>
+                          <p className="text-[13px] font-bold text-ink-primary">{n.title}</p>
+                          <p className="text-[12px] text-ink-secondary mt-0.5">{n.message}</p>
+                          <p className="text-[12px] text-ink-muted mt-1 tabular-nums">
+                            {formatDate(n.createdAt, { includeTime: true })}
+                          </p>
                         </div>
                       ))
                     )}
@@ -364,34 +368,36 @@ export function AppLayout() {
               <button
                 type="button"
                 onClick={() => setProfileOpen((v) => !v)}
-                className="flex items-center gap-2 px-2.5 h-9 rounded-lg hover:bg-surface-secondary text-sm"
+                className="flex items-center gap-2.5 px-2.5 h-9 rounded-[6px] hover:bg-surface-hover text-[14px] transition-colors"
               >
-                <span className="hidden sm:inline font-medium text-ink-primary">{user?.fullName}</span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-secondary border border-line text-ink-secondary">
+                <span className="hidden sm:inline font-normal text-ink-primary">
+                  {user?.fullName}
+                </span>
+                <span className="px-2 py-0.5 rounded-[4px] text-[12px] font-normal bg-surface-secondary border border-line text-ink-secondary">
                   {user?.role}
                 </span>
               </button>
               {profileOpen && (
-                <div className="absolute right-0 mt-2 w-52 bg-surface border border-line rounded-xl shadow-xl p-1.5 z-40">
+                <div className="absolute right-0 mt-2 w-52 bg-surface border border-line rounded-[8px] shadow-xl p-1.5 z-40">
                   <Link
                     to="/settings/profile"
                     onClick={() => setProfileOpen(false)}
-                    className="block px-3 py-2 text-xs rounded-lg hover:bg-surface-secondary text-ink-primary"
+                    className="block px-3 py-2 text-[13px] rounded-[6px] hover:bg-surface-hover text-ink-primary"
                   >
                     Profile &amp; Preferences
                   </Link>
                   <Link
                     to="/settings/security"
                     onClick={() => setProfileOpen(false)}
-                    className="block px-3 py-2 text-xs rounded-lg hover:bg-surface-secondary text-ink-primary"
+                    className="block px-3 py-2 text-[13px] rounded-[6px] hover:bg-surface-hover text-ink-primary"
                   >
                     Security &amp; MFA
                   </Link>
-                  <hr className="my-1 border-line" />
+                  <hr className="my-1 border-divider" />
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-surface-secondary text-danger"
+                    className="w-full text-left px-3 py-2 text-[13px] rounded-[6px] hover:bg-surface-hover text-danger"
                   >
                     Sign out
                   </button>
@@ -421,19 +427,19 @@ export function AppLayout() {
             value={cmdQuery}
             onChange={(e) => setCmdQuery(e.target.value)}
             placeholder="Type at least 2 characters (e.g. Reddy, 125/2A, RPRG/PD/2026)..."
-            className="w-full h-11 px-3.5 rounded-[10px] bg-surface-secondary border border-line-strong text-[15px] text-ink-primary"
+            className="w-full h-11 px-3.5 rounded-[6px] bg-surface-secondary border border-line-strong text-[15px] text-ink-primary"
           />
 
-          {cmdLoading && <p className="text-xs text-ink-muted">Searching...</p>}
+          {cmdLoading && <p className="text-[13px] text-ink-muted">Searching...</p>}
 
           {cmdResults && (
             <div className="space-y-4 max-h-80 overflow-y-auto">
               <div>
-                <p className="text-xs font-semibold text-ink-muted uppercase mb-1.5">
+                <p className="text-[12px] font-bold text-ink-muted mb-1.5">
                   Loan Proposals ({cmdResults.proposals?.length || 0})
                 </p>
                 {cmdResults.proposals?.length === 0 ? (
-                  <p className="text-xs text-ink-muted">No matching proposals.</p>
+                  <p className="text-[13px] text-ink-muted">No matching proposals.</p>
                 ) : (
                   <div className="space-y-1">
                     {cmdResults.proposals.map((p) => (
@@ -444,15 +450,15 @@ export function AppLayout() {
                           setCmdOpen(false);
                           navigate(`/proposals/${p.id}`);
                         }}
-                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-secondary flex items-center justify-between gap-3"
+                        className="w-full text-left px-3 py-2.5 rounded-[6px] hover:bg-surface-hover flex items-center justify-between gap-3"
                       >
                         <div>
-                          <p className="text-sm font-medium text-ink-primary">{p.proposalNumber}</p>
-                          <p className="text-xs text-ink-secondary">
+                          <p className="text-[14px] font-bold text-ink-primary">{p.proposalNumber}</p>
+                          <p className="text-[13px] text-ink-secondary">
                             {p.borrowerPartyId?.name || 'Draft'} — {p.loanTypeLabel || 'Loan'}
                           </p>
                         </div>
-                        <span className="text-xs text-accent">Open</span>
+                        <span className="text-[13px] text-accent">Open</span>
                       </button>
                     ))}
                   </div>
@@ -460,11 +466,11 @@ export function AppLayout() {
               </div>
 
               <div>
-                <p className="text-xs font-semibold text-ink-muted uppercase mb-1.5">
+                <p className="text-[12px] font-bold text-ink-muted mb-1.5">
                   Properties ({cmdResults.properties?.length || 0})
                 </p>
                 {cmdResults.properties?.length === 0 ? (
-                  <p className="text-xs text-ink-muted">No matching properties.</p>
+                  <p className="text-[13px] text-ink-muted">No matching properties.</p>
                 ) : (
                   <div className="space-y-1">
                     {cmdResults.properties.map((pr) => (
@@ -475,16 +481,16 @@ export function AppLayout() {
                           setCmdOpen(false);
                           navigate(`/properties/${pr.id}`);
                         }}
-                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-secondary flex items-center justify-between gap-3"
+                        className="w-full text-left px-3 py-2.5 rounded-[6px] hover:bg-surface-hover flex items-center justify-between gap-3"
                       >
                         <div>
-                          <p className="text-sm font-medium text-ink-primary">{pr.propertyNumber}</p>
-                          <p className="text-xs text-ink-secondary">
+                          <p className="text-[14px] font-bold text-ink-primary">{pr.propertyNumber}</p>
+                          <p className="text-[13px] text-ink-secondary">
                             {pr.description || pr.landmark || 'Property'} — Sy.{' '}
                             {(pr.parcels || []).map((x) => x.surveyNumber).filter(Boolean).join(', ')}
                           </p>
                         </div>
-                        <span className="text-xs text-accent">Open</span>
+                        <span className="text-[13px] text-accent">Open</span>
                       </button>
                     ))}
                   </div>
@@ -493,14 +499,14 @@ export function AppLayout() {
             </div>
           )}
 
-          <div className="flex justify-end pt-2 border-t border-line">
+          <div className="flex justify-end pt-3 border-t border-divider">
             <button
               type="button"
               onClick={() => {
                 setCmdOpen(false);
                 navigate(`/search?q=${encodeURIComponent(cmdQuery)}`);
               }}
-              className="text-xs font-medium text-accent hover:underline"
+              className="text-[13px] text-accent hover:underline"
             >
               Open full search workspace →
             </button>

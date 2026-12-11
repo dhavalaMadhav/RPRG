@@ -400,7 +400,7 @@ export function ProposalFormPage() {
       <div className="bg-surface border border-line rounded-xl p-6 space-y-6">
         {step === 0 && (
           <div className="space-y-6">
-            <h2 className="text-lg font-semibold">Step 1 — Applicant and Reference Details (Page 1)</h2>
+            <h2 className="section-title text-ink-primary">Step 1 — Applicant and Reference Details (Page 1)</h2>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <Input
                 label="S. No. (Proposal Number)"
@@ -501,7 +501,7 @@ export function ProposalFormPage() {
 
         {step === 1 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Step 2 — KYC Documents (Page 1)</h2>
+            <h2 className="section-title text-ink-primary">Step 2 — KYC Documents (Page 1)</h2>
             <KYCMatrix
               records={form.kycRecords}
               onChange={(kycRecords) => setForm((f) => ({ ...f, kycRecords }))}
@@ -511,7 +511,7 @@ export function ProposalFormPage() {
 
         {step === 2 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Step 3 — Income Tax Returns (ITR) (Page 1)</h2>
+            <h2 className="section-title text-ink-primary">Step 3 — Income Tax Returns (ITR) (Page 1)</h2>
             <ITRMatrix
               records={form.itrRecords}
               onChange={(itrRecords) => setForm((f) => ({ ...f, itrRecords }))}
@@ -521,7 +521,7 @@ export function ProposalFormPage() {
 
         {step === 3 && (
           <div className="space-y-5">
-            <h2 className="text-lg font-semibold">Step 4 — Nature of Loan, GST Details &amp; Notes (Page 1)</h2>
+            <h2 className="section-title text-ink-primary">Step 4 — Nature of Loan, GST Details &amp; Notes (Page 1)</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Select
                 label="Nature of Loan (Configurable Category)"
@@ -608,7 +608,7 @@ export function ProposalFormPage() {
 
         {step === 4 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Step 5 — Loan Details Table (Page 2)</h2>
+            <h2 className="section-title text-ink-primary">Step 5 — Loan Details Table (Page 2)</h2>
             <p className="text-xs text-ink-secondary">
               Record existing loan obligations or facility details. Leave EMI blank if unknown (&ldquo;To be confirmed by lender&rdquo;).
             </p>
@@ -624,7 +624,7 @@ export function ProposalFormPage() {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold">
+                <h2 className="section-title text-ink-primary">
                   Step 6 — Property Details, Valuation &amp; Loan Amount Required (Page 2)
                 </h2>
                 <p className="text-xs text-ink-secondary">
@@ -729,7 +729,7 @@ export function ProposalFormPage() {
 
         {step === 6 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">
+            <h2 className="section-title text-ink-primary">
               Step 7 — Details of the Promoter / Borrower (Page 2)
             </h2>
             <Textarea
@@ -744,7 +744,7 @@ export function ProposalFormPage() {
 
         {step === 7 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Step 8 — Nature of the Loan Narrative (Page 2)</h2>
+            <h2 className="section-title text-ink-primary">Step 8 — Nature of the Loan Narrative (Page 2)</h2>
             <Textarea
               label="Nature of the Loan"
               rows={8}
@@ -757,7 +757,7 @@ export function ProposalFormPage() {
 
         {step === 8 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Step 9 — Supporting Documents Checklist</h2>
+            <h2 className="section-title text-ink-primary">Step 9 — Supporting Documents Checklist</h2>
             <div className="space-y-2">
               {form.documentChecklist.map((c, idx) => (
                 <div
@@ -825,7 +825,7 @@ export function ProposalFormPage() {
 
         {step === 9 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Step 10 — Review &amp; Save</h2>
+            <h2 className="section-title text-ink-primary">Step 10 — Review &amp; Save</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-surface-secondary border border-line text-sm">
               <div>
                 <span className="text-xs text-ink-muted block">Borrower</span>

@@ -1,6 +1,26 @@
 import axios from 'axios';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+export function resolveApiBaseUrl(rawUrl) {
+  const value = String(rawUrl || '/api/v1').trim().replace(/\/+$/, '');
+  if (!value) return '/api/v1';
+  if (value.startsWith('/')) return value;
+  return value.endsWith('/api/v1') ? value : `${value}/api/v1`;
+}
+
+const BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
+
+// In-memory CSRF token fallback for cross-origin deployments where document.cookie cannot read the API domain cookie
+let inMemoryCsrfToken = '';
+
+export function setCsrfToken(token) {
+  if (token) {
+    inMemoryCsrfToken = token;
+  }
+}
+
+export function clearCsrfToken() {
+  inMemoryCsrfToken = '';
+}
 
 function readCsrfCookie() {
   const match = document.cookie.match(/(?:^|; )rprg_csrf=([^;]+)/);
@@ -18,7 +38,7 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use((config) => {
   const method = (config.method || 'get').toLowerCase();
   if (!['get', 'head', 'options'].includes(method)) {
-    const csrf = readCsrfCookie();
+    const csrf = readCsrfCookie() || inMemoryCsrfToken;
     if (csrf) {
       config.headers['X-CSRF-Token'] = csrf;
     }
@@ -48,6 +68,12 @@ apiClient.interceptors.response.use(
         if (!refreshPromise) {
           refreshPromise = axios
             .post(`${BASE_URL}/auth/refresh`, {}, { withCredentials: true })
+            .then((res) => {
+              if (res?.data?.data?.csrfToken) {
+                setCsrfToken(res.data.data.csrfToken);
+              }
+              return res;
+            })
             .finally(() => {
               refreshPromise = null;
             });
@@ -55,6 +81,7 @@ apiClient.interceptors.response.use(
         await refreshPromise;
         return apiClient(original);
       } catch (refreshErr) {
+        clearCsrfToken();
         window.dispatchEvent(new CustomEvent('rprg:session-expired'));
         return Promise.reject(refreshErr);
       }

@@ -8,10 +8,10 @@ export function Pagination({ page, totalPages, total, limit, onPageChange }) {
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4">
-      <p className="text-xs text-ink-secondary tabular-nums">
-        Showing <span className="font-medium text-ink-primary">{start}</span> to{' '}
-        <span className="font-medium text-ink-primary">{end}</span> of{' '}
-        <span className="font-medium text-ink-primary">{total}</span> records
+      <p className="text-[13px] text-ink-secondary tabular-nums">
+        Showing <span className="font-bold text-ink-primary">{start}</span> to{' '}
+        <span className="font-bold text-ink-primary">{end}</span> of{' '}
+        <span className="font-bold text-ink-primary">{total}</span> records
       </p>
       <div className="flex items-center gap-2">
         <Button
@@ -20,10 +20,10 @@ export function Pagination({ page, totalPages, total, limit, onPageChange }) {
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-4 h-4" strokeWidth={1.75} />
           Previous
         </Button>
-        <span className="text-xs text-ink-secondary px-2 tabular-nums">
+        <span className="text-[13px] text-ink-secondary px-2 tabular-nums">
           Page {page} of {Math.max(1, totalPages)}
         </span>
         <Button
@@ -33,7 +33,7 @@ export function Pagination({ page, totalPages, total, limit, onPageChange }) {
           onClick={() => onPageChange(page + 1)}
         >
           Next
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
         </Button>
       </div>
     </div>

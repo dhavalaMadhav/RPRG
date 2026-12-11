@@ -340,7 +340,7 @@ export function PropertyFormPage() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
         {/* Persistent Section Navigation */}
         <aside className="lg:sticky lg:top-20 bg-surface border border-line rounded-xl p-3 space-y-1">
-          <p className="px-2.5 py-1 text-[11px] font-semibold text-ink-muted uppercase">
+          <p className="px-2.5 py-1 text-[12px] font-bold text-ink-muted">
             Form Sections
           </p>
           {SECTIONS.map((s) => (
@@ -363,7 +363,7 @@ export function PropertyFormPage() {
         <div className="lg:col-span-3 space-y-6">
           {/* Section A */}
           <section id="sec-a" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-ink-primary">
+            <h2 className="section-title text-ink-primary">
               Section A — Basic Property Record Information
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -397,7 +397,7 @@ export function PropertyFormPage() {
 
           {/* Section B */}
           <section id="sec-b" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-ink-primary">Section B — Owner Details</h2>
+            <h2 className="section-title text-ink-primary">Section B — Owner Details</h2>
             <OwnerFields
               owners={form.owners}
               onChange={(owners) => setForm((f) => ({ ...f, owners }))}
@@ -407,7 +407,7 @@ export function PropertyFormPage() {
           {/* Section C */}
           <section id="sec-c" className="bg-surface border border-line rounded-xl p-6 space-y-4">
             <div>
-              <h2 className="text-lg font-semibold text-ink-primary">Section C — Reference Details</h2>
+              <h2 className="section-title text-ink-primary">Section C — Reference Details</h2>
               <p className="text-xs text-ink-secondary">
                 Person who introduced or referred the property information (distinct from property owner).
               </p>
@@ -421,7 +421,7 @@ export function PropertyFormPage() {
           {/* Section D */}
           <section id="sec-d" className="bg-surface border border-line rounded-xl p-6 space-y-4">
             <div>
-              <h2 className="text-lg font-semibold text-ink-primary">
+              <h2 className="section-title text-ink-primary">
                 Section D — Land and Survey Details
               </h2>
               <p className="text-xs text-ink-secondary">
@@ -436,7 +436,7 @@ export function PropertyFormPage() {
 
           {/* Section E */}
           <section id="sec-e" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-ink-primary">
+            <h2 className="section-title text-ink-primary">
               Section E — Title and Transaction Details
             </h2>
             <Textarea
@@ -479,7 +479,7 @@ export function PropertyFormPage() {
 
           {/* Section F */}
           <section id="sec-f" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-ink-primary">
+            <h2 className="section-title text-ink-primary">
               Section F — Any Third Party Agreements
             </h2>
             <DocumentStatusSelector
@@ -576,7 +576,7 @@ export function PropertyFormPage() {
 
           {/* Section G */}
           <section id="sec-g" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-ink-primary">Section G — Court Cases</h2>
+            <h2 className="section-title text-ink-primary">Section G — Court Cases</h2>
             <DocumentStatusSelector
               label="Court Cases"
               value={form.courtCases.status}
@@ -670,7 +670,7 @@ export function PropertyFormPage() {
 
           {/* Section H */}
           <section id="sec-h" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-ink-primary">Section H — Property Valuation</h2>
+            <h2 className="section-title text-ink-primary">Section H — Property Valuation</h2>
             <p className="text-xs text-ink-secondary">
               Manually recorded values only. Unknown values remain blank and are never converted to ₹0.
             </p>
@@ -685,7 +685,7 @@ export function PropertyFormPage() {
 
           {/* Section I */}
           <section id="sec-i" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-ink-primary">
+            <h2 className="section-title text-ink-primary">
               Section I — Other Issues and General Notes
             </h2>
             <DocumentStatusSelector
@@ -710,7 +710,7 @@ export function PropertyFormPage() {
 
           {/* Section J */}
           <section id="sec-j" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-ink-primary">
+            <h2 className="section-title text-ink-primary">
               Section J — Land Mark Of Property
             </h2>
             <Input
@@ -723,7 +723,7 @@ export function PropertyFormPage() {
 
           {/* Section K */}
           <section id="sec-k" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-ink-primary">Section K — Map and Location</h2>
+            <h2 className="section-title text-ink-primary">Section K — Map and Location</h2>
             <MapPicker
               latitude={form.location?.coordinates?.[1] ?? null}
               longitude={form.location?.coordinates?.[0] ?? null}
@@ -739,7 +739,7 @@ export function PropertyFormPage() {
 
           {/* Section M — Review */}
           <section id="sec-m" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-ink-primary flex items-center gap-2">
+            <h2 className="section-title text-ink-primary flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-success" />
               Section M — Final Review &amp; Submit
             </h2>

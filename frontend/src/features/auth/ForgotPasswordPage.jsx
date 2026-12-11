@@ -26,20 +26,25 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-surface border border-line rounded-2xl p-8 space-y-5">
-        <h1 className="text-2xl font-semibold text-ink-primary">Password Recovery</h1>
-        <p className="text-sm text-ink-secondary">
+    <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+      <div className="w-full max-w-md bg-surface border border-line rounded-[12px] p-8 space-y-5">
+        <div className="pb-3 border-b border-divider">
+          <span className="text-[24px] font-bold tracking-[-1px] text-accent">RPRG</span>
+          <h1 className="text-[26px] font-normal tracking-[-0.7px] text-ink-primary mt-2">
+            Password Recovery
+          </h1>
+        </div>
+        <p className="text-[14px] text-ink-secondary">
           Enter your registered firm email address to receive a single-use password reset link.
         </p>
 
         {message ? (
-          <div className="p-4 rounded-xl bg-surface-secondary border border-line text-sm text-ink-primary">
+          <div className="p-4 rounded-[8px] bg-surface-secondary border border-line text-[14px] text-ink-primary">
             {message}
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && <p className="text-xs text-danger">{error}</p>}
+            {error && <p className="text-[13px] text-danger">{error}</p>}
             <Input
               label="Email Address"
               type="email"
@@ -47,14 +52,14 @@ export function ForgotPasswordPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <Button type="submit" loading={loading} className="w-full">
+            <Button type="submit" loading={loading} className="w-full" size="lg">
               Request Reset Instructions
             </Button>
           </form>
         )}
 
-        <div className="text-center">
-          <Link to="/login" className="text-xs text-accent hover:underline">
+        <div className="text-center pt-2 border-t border-divider">
+          <Link to="/login" className="text-[13px] text-accent hover:underline">
             Back to Sign In
           </Link>
         </div>
@@ -91,15 +96,20 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-surface border border-line rounded-2xl p-8 space-y-5">
-        <h1 className="text-2xl font-semibold text-ink-primary">Set New Password</h1>
-        <p className="text-xs text-ink-secondary">
+    <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+      <div className="w-full max-w-md bg-surface border border-line rounded-[12px] p-8 space-y-5">
+        <div className="pb-3 border-b border-divider">
+          <span className="text-[24px] font-bold tracking-[-1px] text-accent">RPRG</span>
+          <h1 className="text-[26px] font-normal tracking-[-0.7px] text-ink-primary mt-2">
+            Set New Password
+          </h1>
+        </div>
+        <p className="text-[13px] text-ink-secondary">
           Minimum 10 characters with uppercase, lowercase, number, and special character.
         </p>
 
         {error && (
-          <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-danger/30 text-xs text-danger">
+          <div className="p-3.5 rounded-[6px] bg-danger-bg border border-danger/30 text-[13px] text-danger">
             {error}
           </div>
         )}
@@ -125,7 +135,7 @@ export function ResetPasswordPage() {
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
           />
-          <Button type="submit" loading={loading} className="w-full">
+          <Button type="submit" loading={loading} className="w-full" size="lg">
             Reset Password
           </Button>
         </form>

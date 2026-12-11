@@ -23,13 +23,12 @@ import {
 import { dashboardApi } from '../../services/masters.api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { PERMISSIONS } from '../../constants/index.js';
-import { PageHeader } from '../../components/shared/PageHeader.jsx';
-import { PermissionGuard } from '../../components/shared/PageHeader.jsx';
+import { PageHeader, PermissionGuard } from '../../components/shared/PageHeader.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { LoadingSkeleton, ErrorState } from '../../components/ui/FeedbackStates.jsx';
 import { formatDate, formatINR } from '../../utils/format.js';
 
-const CHART_COLORS = ['#0071E3', '#257A46', '#946200', '#626268', '#C93434'];
+const CHART_COLORS = ['#003FFF', '#15803D', '#B45309', '#52525B', '#DC2626'];
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -109,7 +108,7 @@ export function DashboardPage() {
             <PermissionGuard permission={PERMISSIONS.PROPERTIES_CREATE}>
               <Link to="/properties/new">
                 <Button variant="secondary">
-                  <Building2 className="w-4 h-4" />
+                  <Building2 className="w-4 h-4" strokeWidth={1.75} />
                   Register Property
                 </Button>
               </Link>
@@ -117,7 +116,7 @@ export function DashboardPage() {
             <PermissionGuard permission={PERMISSIONS.PROPOSALS_CREATE}>
               <Link to="/proposals/new">
                 <Button>
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-4 h-4" strokeWidth={1.75} />
                   Create Loan Proposal
                 </Button>
               </Link>
@@ -129,13 +128,15 @@ export function DashboardPage() {
       {/* Key Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {kpis.map((k) => (
-          <div key={k.label} className="bg-surface border border-line rounded-xl p-5">
-            <p className="text-xs font-medium text-ink-secondary">{k.label}</p>
-            <p className="text-[28px] font-semibold tracking-tight text-ink-primary mt-1 tabular-nums">
+          <div key={k.label} className="bg-surface border border-line rounded-[8px] p-5">
+            <p className="text-[13px] font-bold text-ink-secondary">{k.label}</p>
+            <p className="text-[34px] font-normal tracking-[-1px] leading-[1.15] text-ink-primary mt-2 tabular-nums">
               {k.value}
             </p>
-            {k.sub && <p className="text-xs text-ink-secondary tabular-nums">{k.sub}</p>}
-            <p className="text-xs text-ink-muted mt-1">{k.note}</p>
+            {k.sub && (
+              <p className="text-[13px] text-ink-secondary tabular-nums mt-1">{k.sub}</p>
+            )}
+            <p className="text-[13px] text-ink-muted mt-1.5">{k.note}</p>
           </div>
         ))}
       </div>
@@ -143,35 +144,39 @@ export function DashboardPage() {
       {/* Visualizations */}
       {trends && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-surface border border-line rounded-xl p-5">
-            <h2 className="text-base font-semibold text-ink-primary mb-1">
+          <div className="bg-surface border border-line rounded-[8px] p-6">
+            <h2 className="text-[20px] font-normal tracking-[-0.4px] text-ink-primary mb-1">
               Monthly Proposal Registrations
             </h2>
-            <p className="text-xs text-ink-muted mb-4">Count of proposals created per month</p>
+            <p className="text-[13px] text-ink-muted mb-5">
+              Count of proposals created per month
+            </p>
             <div className="h-64">
               {trends.monthlyProposals?.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={trends.monthlyProposals}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis dataKey="label" tick={{ fontSize: 12 }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                    <Tooltip />
-                    <Bar dataKey="count" name="Proposals" fill="var(--accent)" radius={[6, 6, 0, 0]} />
+                    <XAxis dataKey="label" tick={{ fontSize: 12, fontFamily: 'Arimo, sans-serif' }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fontFamily: 'Arimo, sans-serif' }} />
+                    <Tooltip contentStyle={{ fontFamily: 'Arimo, sans-serif', fontSize: 13 }} />
+                    <Bar dataKey="count" name="Proposals" fill="var(--accent)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full flex items-center justify-center text-xs text-ink-muted">
+                <div className="h-full flex items-center justify-center text-[13px] text-ink-muted">
                   No proposal registrations in recent months
                 </div>
               )}
             </div>
           </div>
 
-          <div className="bg-surface border border-line rounded-xl p-5">
-            <h2 className="text-base font-semibold text-ink-primary mb-1">
+          <div className="bg-surface border border-line rounded-[8px] p-6">
+            <h2 className="text-[20px] font-normal tracking-[-0.4px] text-ink-primary mb-1">
               Proposal Status Distribution
             </h2>
-            <p className="text-xs text-ink-muted mb-4">Internal tracking statuses across active records</p>
+            <p className="text-[13px] text-ink-muted mb-5">
+              Internal tracking statuses across active records
+            </p>
             <div className="h-64">
               {trends.statusDistribution?.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
@@ -189,11 +194,11 @@ export function DashboardPage() {
                         <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip />
+                    <Tooltip contentStyle={{ fontFamily: 'Arimo, sans-serif', fontSize: 13 }} />
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full flex items-center justify-center text-xs text-ink-muted">
+                <div className="h-full flex items-center justify-center text-[13px] text-ink-muted">
                   No status data available
                 </div>
               )}
@@ -204,39 +209,46 @@ export function DashboardPage() {
 
       {/* Recent Tables */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <div className="bg-surface border border-line rounded-xl p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-semibold text-ink-primary flex items-center gap-2">
-              <FileText className="w-4 h-4 text-accent" />
+        <div className="bg-surface border border-line rounded-[8px] p-6">
+          <div className="flex items-center justify-between pb-3 mb-2 border-b border-divider">
+            <h2 className="text-[18px] font-bold text-ink-primary flex items-center gap-2">
+              <FileText className="w-[18px] h-[18px] text-ink-secondary" strokeWidth={1.75} />
               Recent Loan Proposals
             </h2>
-            <Link to="/proposals" className="text-xs text-accent hover:underline inline-flex items-center gap-1">
-              View all <ArrowUpRight className="w-3.5 h-3.5" />
+            <Link
+              to="/proposals"
+              className="text-[13px] text-accent hover:underline inline-flex items-center gap-1"
+            >
+              View all <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
             </Link>
           </div>
           {summary?.recentProposals?.length === 0 ? (
-            <p className="text-xs text-ink-muted py-6 text-center">No loan proposals recorded yet.</p>
+            <p className="text-[13px] text-ink-muted py-6 text-center">
+              No loan proposals recorded yet.
+            </p>
           ) : (
-            <div className="divide-y divide-line">
+            <div className="divide-y divide-divider">
               {summary.recentProposals.map((p) => (
                 <Link
                   key={p.id}
                   to={`/proposals/${p.id}`}
-                  className="py-2.5 flex items-center justify-between gap-3 hover:bg-surface-secondary px-2 rounded-lg transition-colors"
+                  className="py-3 flex items-center justify-between gap-3 hover:bg-surface-hover px-2 rounded-[6px] transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-ink-primary truncate">
+                    <p className="text-[14px] font-bold text-ink-primary truncate">
                       {p.proposalNumber} · {p.borrowerName}
                     </p>
-                    <p className="text-xs text-ink-secondary">
+                    <p className="text-[13px] text-ink-secondary">
                       {p.loanTypeLabel} · {p.status}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-sm font-medium tabular-nums text-ink-primary">
+                    <p className="text-[14px] font-bold tabular-nums text-ink-primary">
                       {formatINR(p.requestedLoanAmount, { compact: true })}
                     </p>
-                    <p className="text-[11px] text-ink-muted tabular-nums">{formatDate(p.updatedAt)}</p>
+                    <p className="text-[12px] text-ink-muted tabular-nums">
+                      {formatDate(p.updatedAt)}
+                    </p>
                   </div>
                 </Link>
               ))}
@@ -244,39 +256,46 @@ export function DashboardPage() {
           )}
         </div>
 
-        <div className="bg-surface border border-line rounded-xl p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-semibold text-ink-primary flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-accent" />
+        <div className="bg-surface border border-line rounded-[8px] p-6">
+          <div className="flex items-center justify-between pb-3 mb-2 border-b border-divider">
+            <h2 className="text-[18px] font-bold text-ink-primary flex items-center gap-2">
+              <Building2 className="w-[18px] h-[18px] text-ink-secondary" strokeWidth={1.75} />
               Recent Properties
             </h2>
-            <Link to="/properties" className="text-xs text-accent hover:underline inline-flex items-center gap-1">
-              View all <ArrowUpRight className="w-3.5 h-3.5" />
+            <Link
+              to="/properties"
+              className="text-[13px] text-accent hover:underline inline-flex items-center gap-1"
+            >
+              View all <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
             </Link>
           </div>
           {summary?.recentProperties?.length === 0 ? (
-            <p className="text-xs text-ink-muted py-6 text-center">No properties registered yet.</p>
+            <p className="text-[13px] text-ink-muted py-6 text-center">
+              No properties registered yet.
+            </p>
           ) : (
-            <div className="divide-y divide-line">
+            <div className="divide-y divide-divider">
               {summary.recentProperties.map((pr) => (
                 <Link
                   key={pr.id}
                   to={`/properties/${pr.id}`}
-                  className="py-2.5 flex items-center justify-between gap-3 hover:bg-surface-secondary px-2 rounded-lg transition-colors"
+                  className="py-3 flex items-center justify-between gap-3 hover:bg-surface-hover px-2 rounded-[6px] transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-ink-primary truncate">
+                    <p className="text-[14px] font-bold text-ink-primary truncate">
                       {pr.propertyNumber} · {pr.ownerNames}
                     </p>
-                    <p className="text-xs text-ink-secondary truncate">
+                    <p className="text-[13px] text-ink-secondary truncate">
                       {pr.location} · {pr.extent}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-sm font-medium tabular-nums text-ink-primary">
+                    <p className="text-[14px] font-bold tabular-nums text-ink-primary">
                       {formatINR(pr.marketValue, { compact: true })}
                     </p>
-                    <p className="text-[11px] text-ink-muted tabular-nums">{formatDate(pr.updatedAt)}</p>
+                    <p className="text-[12px] text-ink-muted tabular-nums">
+                      {formatDate(pr.updatedAt)}
+                    </p>
                   </div>
                 </Link>
               ))}
@@ -287,52 +306,55 @@ export function DashboardPage() {
 
       {/* Attention Required & Recent Activity */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <div className="bg-surface border border-line rounded-xl p-5">
-          <h2 className="text-base font-semibold text-ink-primary flex items-center gap-2 mb-3">
-            <AlertCircle className="w-4 h-4 text-warning" />
+        <div className="bg-surface border border-line rounded-[8px] p-6">
+          <h2 className="text-[18px] font-bold text-ink-primary flex items-center gap-2 pb-3 mb-2 border-b border-divider">
+            <AlertCircle className="w-[18px] h-[18px] text-warning" strokeWidth={1.75} />
             Attention Required
           </h2>
           {attention.length === 0 ? (
-            <p className="text-xs text-ink-muted py-6 text-center">No pending items requiring attention.</p>
+            <p className="text-[13px] text-ink-muted py-6 text-center">
+              No pending items requiring attention.
+            </p>
           ) : (
-            <div className="divide-y divide-line">
+            <div className="divide-y divide-divider">
               {attention.map((item, idx) => (
                 <Link
                   key={idx}
                   to={item.route}
-                  className="py-2.5 flex items-center justify-between gap-3 hover:bg-surface-secondary px-2 rounded-lg"
+                  className="py-3 flex items-center justify-between gap-3 hover:bg-surface-hover px-2 rounded-[6px]"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-ink-primary truncate">
+                    <p className="text-[14px] font-bold text-ink-primary truncate">
                       {item.reference} — {item.title}
                     </p>
-                    <p className="text-xs text-ink-secondary">{item.reason}</p>
+                    <p className="text-[13px] text-ink-secondary">{item.reason}</p>
                   </div>
-                  <span className="text-xs text-accent shrink-0">Review</span>
+                  <span className="text-[13px] text-accent shrink-0">Review</span>
                 </Link>
               ))}
             </div>
           )}
         </div>
 
-        <div className="bg-surface border border-line rounded-xl p-5">
-          <h2 className="text-base font-semibold text-ink-primary flex items-center gap-2 mb-3">
-            <Clock className="w-4 h-4 text-ink-secondary" />
+        <div className="bg-surface border border-line rounded-[8px] p-6">
+          <h2 className="text-[18px] font-bold text-ink-primary flex items-center gap-2 pb-3 mb-2 border-b border-divider">
+            <Clock className="w-[18px] h-[18px] text-ink-secondary" strokeWidth={1.75} />
             Recent Activity
           </h2>
           {activity.length === 0 ? (
-            <p className="text-xs text-ink-muted py-6 text-center">No recent activity.</p>
+            <p className="text-[13px] text-ink-muted py-6 text-center">No recent activity.</p>
           ) : (
-            <div className="divide-y divide-line max-h-72 overflow-y-auto">
+            <div className="divide-y divide-divider max-h-72 overflow-y-auto">
               {activity.map((a) => (
-                <div key={a.id} className="py-2.5 flex items-start justify-between gap-3">
+                <div key={a.id} className="py-3 flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-ink-primary">
-                      {a.actorName} · <span className="text-ink-secondary">{a.action}</span>
+                    <p className="text-[13px] font-bold text-ink-primary">
+                      {a.actorName} ·{' '}
+                      <span className="font-normal text-ink-secondary">{a.action}</span>
                     </p>
-                    <p className="text-xs text-ink-secondary truncate">{a.description}</p>
+                    <p className="text-[13px] text-ink-secondary truncate">{a.description}</p>
                   </div>
-                  <span className="text-[11px] text-ink-muted shrink-0 tabular-nums">
+                  <span className="text-[12px] text-ink-muted shrink-0 tabular-nums">
                     {formatDate(a.timestamp, { includeTime: true })}
                   </span>
                 </div>

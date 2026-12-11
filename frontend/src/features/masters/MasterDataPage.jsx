@@ -182,7 +182,7 @@ export function MasterDataPage() {
                       <td className="p-3 font-medium">
                         {loc.name}
                         {loc.isSampleDataset && (
-                          <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-surface-secondary border border-line text-ink-muted">
+                          <span className="ml-2 text-[12px] px-1.5 py-0.5 rounded-[4px] bg-surface-secondary border border-line text-ink-muted">
                             Sample Dataset
                           </span>
                         )}

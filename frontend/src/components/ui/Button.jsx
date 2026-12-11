@@ -2,15 +2,21 @@ import { clsx } from 'clsx';
 
 const VARIANTS = {
   primary: 'bg-accent text-white hover:bg-accent-hover border-transparent',
-  secondary: 'bg-surface text-ink-primary border-line-strong hover:bg-surface-secondary',
-  ghost: 'bg-transparent text-ink-secondary border-transparent hover:bg-surface-secondary hover:text-ink-primary',
+  secondary:
+    'bg-surface text-ink-primary border-line-strong hover:bg-surface-hover',
+  outline:
+    'bg-transparent text-ink-primary border-line-strong hover:bg-surface-hover',
+  ghost:
+    'bg-transparent text-ink-secondary border-transparent hover:bg-surface-hover hover:text-ink-primary',
+  text:
+    'bg-transparent text-accent border-transparent hover:underline px-1',
   danger: 'bg-danger text-white border-transparent hover:opacity-90',
 };
 
 const SIZES = {
-  sm: 'h-8 px-3 text-xs rounded-lg',
-  md: 'h-10 px-4 text-sm rounded-[9px]',
-  lg: 'h-11 px-5 text-sm rounded-[10px]',
+  sm: 'h-9 px-3.5 text-[13px] rounded-[6px]',
+  md: 'h-[42px] px-4 text-[14px] rounded-[6px]',
+  lg: 'h-11 px-5 text-[15px] rounded-[8px]',
 };
 
 export function Button({
@@ -28,7 +34,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 font-medium border transition-colors duration-150 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-2 font-normal border transition-all duration-[180ms] ease-swiss-out whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed',
         VARIANTS[variant],
         SIZES[size],
         className
@@ -50,7 +56,7 @@ export function IconButton({ children, label, className = '', ...props }) {
       aria-label={label}
       title={label}
       className={clsx(
-        'inline-flex items-center justify-center w-9 h-9 rounded-lg border border-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-secondary transition-colors duration-150 disabled:opacity-40',
+        'inline-flex items-center justify-center w-9 h-9 rounded-[6px] border border-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-hover transition-colors duration-[180ms] ease-swiss-out disabled:opacity-40',
         className
       )}
       {...props}

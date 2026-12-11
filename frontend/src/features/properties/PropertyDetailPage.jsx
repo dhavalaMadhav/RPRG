@@ -421,7 +421,7 @@ export function PropertyDetailPage() {
                   Basis: {v.basis} {v.unit ? `(${v.unit})` : ''}
                 </p>
                 {v.sourceRemarks && <p className="text-xs text-ink-secondary">{v.sourceRemarks}</p>}
-                {note && <p className="text-[11px] text-ink-muted">{note}</p>}
+                {note && <p className="text-[12px] text-ink-muted">{note}</p>}
               </div>
             );
           })}

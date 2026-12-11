@@ -250,6 +250,7 @@ router.get('/me', authenticate, async (req, res, next) => {
       preferences: userDoc?.preferences || {},
       mfaEnrolled: Boolean(userDoc?.mfaEnrolled),
       lastLoginAt: userDoc?.lastLoginAt,
+      csrfToken: req.cookies?.rprg_csrf || '',
     });
   } catch (err) {
     next(err);

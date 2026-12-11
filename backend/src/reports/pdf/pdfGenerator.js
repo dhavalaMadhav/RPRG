@@ -1,7 +1,9 @@
 import fs from 'fs';
 import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
 import { getLabels } from '../i18n/labels.js';
 import { formatIndianDate } from '../../utils/date.js';
+import { ServiceUnavailableError } from '../../utils/errors.js';
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
@@ -432,6 +434,35 @@ export async function renderReportHtml(params) {
   return renderProposalHtml(params);
 }
 
+async function resolveLaunchOptions() {
+  const localPath = findBrowserExecutable();
+  if (localPath) {
+    return {
+      executablePath: localPath,
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+    };
+  }
+
+  if (process.platform === 'linux') {
+    // Disable WebGL/SwiftShader extraction for faster PDF-only rendering on Linux hosts like Render
+    chromium.setGraphicsMode = false;
+    const execPath = await chromium.executablePath();
+    if (execPath) {
+      return {
+        executablePath: execPath,
+        headless: chromium.headless,
+        defaultViewport: chromium.defaultViewport,
+        args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+      };
+    }
+  }
+
+  throw new ServiceUnavailableError(
+    'PDF rendering browser is unavailable. Configure PUPPETEER_EXECUTABLE_PATH or deploy with Chromium support.'
+  );
+}
+
 export async function generatePdfBuffer({
   snapshotData,
   templateCode,
@@ -450,18 +481,8 @@ export async function generatePdfBuffer({
     generatedByName,
   });
 
-  const executablePath = findBrowserExecutable();
-  if (!executablePath) {
-    throw new Error(
-      'Chromium/Chrome executable not found for PDF rendering. Configure PUPPETEER_EXECUTABLE_PATH.'
-    );
-  }
-
-  const browser = await puppeteer.launch({
-    executablePath,
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-  });
+  const launchOptions = await resolveLaunchOptions();
+  const browser = await puppeteer.launch(launchOptions);
 
   try {
     const page = await browser.newPage();

@@ -105,7 +105,7 @@ export function DuplicateDetectionDialog({
                 {matchReasons.map((r, i) => (
                   <span
                     key={i}
-                    className="px-2 py-0.5 rounded bg-surface border border-line text-[11px] text-ink-secondary"
+                    className="px-2 py-0.5 rounded-[4px] bg-surface border border-line text-[12px] text-ink-secondary"
                   >
                     {r}
                   </span>

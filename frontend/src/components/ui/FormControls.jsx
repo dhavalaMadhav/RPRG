@@ -11,7 +11,7 @@ export const Input = forwardRef(function Input(
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={id} className="block text-xs font-medium text-ink-secondary mb-1.5">
+        <label htmlFor={id} className="block text-[14px] font-bold text-ink-primary mb-2 leading-[1.4]">
           {label}
           {required && <span className="text-danger ml-0.5">*</span>}
         </label>
@@ -20,15 +20,15 @@ export const Input = forwardRef(function Input(
         ref={ref}
         id={id}
         className={clsx(
-          'w-full h-10 px-3 rounded-[9px] bg-surface border text-[15px] text-ink-primary placeholder:text-ink-muted transition-colors duration-150',
+          'w-full h-[44px] px-3.5 rounded-[6px] bg-surface border text-[15px] text-ink-primary placeholder:text-ink-muted transition-colors duration-[180ms] ease-swiss-out',
           error ? 'border-danger focus:border-danger' : 'border-line-strong focus:border-accent',
-          'disabled:bg-surface-secondary disabled:opacity-60',
+          'disabled:bg-surface-secondary disabled:text-ink-disabled',
           className
         )}
         {...props}
       />
-      {hint && !error && <p className="mt-1 text-xs text-ink-muted">{hint}</p>}
-      {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+      {hint && !error && <p className="mt-1.5 text-[13px] text-ink-muted">{hint}</p>}
+      {error && <p className="mt-1.5 text-[13px] text-danger">{error}</p>}
     </div>
   );
 });
@@ -43,7 +43,7 @@ export const Textarea = forwardRef(function Textarea(
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={id} className="block text-xs font-medium text-ink-secondary mb-1.5">
+        <label htmlFor={id} className="block text-[14px] font-bold text-ink-primary mb-2 leading-[1.4]">
           {label}
           {required && <span className="text-danger ml-0.5">*</span>}
         </label>
@@ -53,14 +53,14 @@ export const Textarea = forwardRef(function Textarea(
         id={id}
         rows={rows}
         className={clsx(
-          'w-full px-3 py-2.5 rounded-[9px] bg-surface border text-[15px] text-ink-primary placeholder:text-ink-muted transition-colors duration-150',
+          'w-full px-3.5 py-2.5 rounded-[6px] bg-surface border text-[15px] text-ink-primary placeholder:text-ink-muted transition-colors duration-[180ms] ease-swiss-out',
           error ? 'border-danger focus:border-danger' : 'border-line-strong focus:border-accent',
           className
         )}
         {...props}
       />
-      {hint && !error && <p className="mt-1 text-xs text-ink-muted">{hint}</p>}
-      {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+      {hint && !error && <p className="mt-1.5 text-[13px] text-ink-muted">{hint}</p>}
+      {error && <p className="mt-1.5 text-[13px] text-danger">{error}</p>}
     </div>
   );
 });
@@ -75,7 +75,7 @@ export const Select = forwardRef(function Select(
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={id} className="block text-xs font-medium text-ink-secondary mb-1.5">
+        <label htmlFor={id} className="block text-[14px] font-bold text-ink-primary mb-2 leading-[1.4]">
           {label}
           {required && <span className="text-danger ml-0.5">*</span>}
         </label>
@@ -84,8 +84,9 @@ export const Select = forwardRef(function Select(
         ref={ref}
         id={id}
         className={clsx(
-          'w-full h-10 px-3 rounded-[9px] bg-surface border text-[15px] text-ink-primary transition-colors duration-150',
+          'w-full h-[44px] px-3.5 rounded-[6px] bg-surface border text-[15px] text-ink-primary transition-colors duration-[180ms] ease-swiss-out',
           error ? 'border-danger focus:border-danger' : 'border-line-strong focus:border-accent',
+          'disabled:bg-surface-secondary disabled:text-ink-disabled',
           className
         )}
         {...props}
@@ -99,8 +100,8 @@ export const Select = forwardRef(function Select(
             ))
           : children}
       </select>
-      {hint && !error && <p className="mt-1 text-xs text-ink-muted">{hint}</p>}
-      {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+      {hint && !error && <p className="mt-1.5 text-[13px] text-ink-muted">{hint}</p>}
+      {error && <p className="mt-1.5 text-[13px] text-danger">{error}</p>}
     </div>
   );
 });

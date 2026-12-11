@@ -141,7 +141,7 @@ export function AuditTimeline({ events = [] }) {
         <div key={ev._id || ev.id} className="p-4 rounded-xl bg-surface border border-line flex items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded bg-surface-secondary border border-line text-[11px] font-semibold text-ink-primary">
+              <span className="px-2 py-0.5 rounded-[4px] bg-surface-secondary border border-line text-[12px] font-bold text-ink-primary">
                 {ev.action}
               </span>
               <span className="text-xs font-medium text-ink-secondary">

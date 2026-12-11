@@ -197,7 +197,7 @@ export function DocumentTable({ items = [], canArchive = false, onArchive }) {
                 <td className="p-3">
                   <StatusBadge status={doc.status} />
                   {doc.failureReason && (
-                    <p className="text-[11px] text-danger mt-0.5">{doc.failureReason}</p>
+                    <p className="text-[12px] text-danger mt-0.5">{doc.failureReason}</p>
                   )}
                 </td>
                 <td className="p-3 text-ink-secondary tabular-nums">{formatDate(doc.createdAt)}</td>

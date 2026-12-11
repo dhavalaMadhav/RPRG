@@ -38,25 +38,25 @@ export function DataTable({
   }
 
   return (
-    <div className="bg-surface border border-line rounded-xl overflow-hidden">
+    <div className="bg-surface border border-line rounded-[8px] overflow-hidden">
       {enableColumnVisibility && (
         <div className="flex justify-end px-4 py-2 border-b border-line bg-surface-secondary relative">
           <button
             type="button"
             onClick={() => setShowColMenu((v) => !v)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-ink-primary px-2 py-1 rounded-md hover:bg-surface"
+            className="inline-flex items-center gap-1.5 text-[13px] font-normal text-ink-secondary hover:text-ink-primary px-2.5 py-1 rounded-[4px] hover:bg-surface-hover transition-colors"
           >
-            <Columns3 className="w-3.5 h-3.5" />
+            <Columns3 className="w-4 h-4" strokeWidth={1.75} />
             Columns
           </button>
           {showColMenu && (
-            <div className="absolute right-4 top-10 z-20 w-52 bg-surface border border-line rounded-xl shadow-lg p-2 space-y-1">
+            <div className="absolute right-4 top-10 z-20 w-56 bg-surface border border-line rounded-[8px] shadow-lg p-2 space-y-1">
               {table.getAllLeafColumns().map((col) => {
                 if (!col.getCanHide()) return null;
                 return (
                   <label
                     key={col.id}
-                    className="flex items-center gap-2 px-2 py-1 text-xs text-ink-primary hover:bg-surface-secondary rounded cursor-pointer"
+                    className="flex items-center gap-2 px-2 py-1.5 text-[13px] text-ink-primary hover:bg-surface-hover rounded-[4px] cursor-pointer"
                   >
                     <input
                       type="checkbox"
@@ -82,7 +82,7 @@ export function DataTable({
                   return (
                     <th
                       key={header.id}
-                      className="px-4 py-3 text-[13px] font-semibold text-ink-secondary whitespace-nowrap"
+                      className="px-4 py-3 text-[13px] font-bold text-ink-secondary whitespace-nowrap leading-[1.4]"
                     >
                       {sortKey && onSortChange ? (
                         <button
@@ -93,10 +93,10 @@ export function DataTable({
                               sortBy === sortKey && sortOrder === 'desc' ? 'asc' : 'desc'
                             )
                           }
-                          className="inline-flex items-center gap-1 hover:text-ink-primary"
+                          className="inline-flex items-center gap-1.5 hover:text-ink-primary transition-colors"
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
-                          <ArrowUpDown className="w-3.5 h-3.5 opacity-60" />
+                          <ArrowUpDown className="w-3.5 h-3.5 opacity-60" strokeWidth={1.75} />
                         </button>
                       ) : (
                         flexRender(header.column.columnDef.header, header.getContext())
@@ -107,19 +107,19 @@ export function DataTable({
               </tr>
             ))}
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody className="divide-y divide-divider">
             {table.getRowModel().rows.map((row) => (
               <tr
                 key={row.id}
                 onClick={onRowClick ? () => onRowClick(row.original) : undefined}
                 className={
                   onRowClick
-                    ? 'hover:bg-surface-secondary transition-colors duration-150 cursor-pointer'
-                    : 'hover:bg-surface-secondary/60 transition-colors duration-150'
+                    ? 'hover:bg-surface-hover transition-colors duration-[150ms] ease-swiss-out cursor-pointer min-h-[52px]'
+                    : 'hover:bg-surface-hover/60 transition-colors duration-[150ms] ease-swiss-out min-h-[52px]'
                 }
               >
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="px-4 py-3.5 text-[14px] text-ink-primary align-middle">
+                  <td key={cell.id} className="px-4 py-3.5 text-[14px] text-ink-primary align-middle leading-[1.5]">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}

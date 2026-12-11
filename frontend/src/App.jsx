@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
@@ -7,6 +7,7 @@ import { RequireAuth, RequirePermission } from './routes/ProtectedRoute.jsx';
 import { AppLayout } from './layouts/AppLayout.jsx';
 import { PERMISSIONS } from './constants/index.js';
 
+import { LandingPage } from './features/landing/LandingPage.jsx';
 import { LoginPage } from './features/auth/LoginPage.jsx';
 import { MfaPage } from './features/auth/MfaPage.jsx';
 import { ForgotPasswordPage, ResetPasswordPage } from './features/auth/ForgotPasswordPage.jsx';
@@ -51,6 +52,7 @@ export function App() {
           <AuthProvider>
             <BrowserRouter>
               <Routes>
+                <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/mfa" element={<MfaPage />} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -58,7 +60,6 @@ export function App() {
 
                 <Route element={<RequireAuth />}>
                   <Route element={<AppLayout />}>
-                    <Route path="/" element={<Navigate to="/dashboard" replace />} />
                     <Route path="/dashboard" element={<DashboardPage />} />
 
                     {/* Loan Proposals */}

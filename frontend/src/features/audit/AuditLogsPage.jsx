@@ -302,7 +302,7 @@ export function ArchivedRecordsPage() {
                     <p className="text-xs text-ink-secondary">
                       {p.borrowerPartyId?.name || 'Draft'} · Reason: {p.deletionReason}
                     </p>
-                    <p className="text-[11px] text-ink-muted">
+                    <p className="text-[12px] text-ink-muted">
                       Archived {formatDate(p.deletedAt, { includeTime: true })}
                     </p>
                   </div>
@@ -332,7 +332,7 @@ export function ArchivedRecordsPage() {
                     <p className="text-xs text-ink-secondary">
                       {pr.description || 'Property'} · Reason: {pr.deletionReason}
                     </p>
-                    <p className="text-[11px] text-ink-muted">
+                    <p className="text-[12px] text-ink-muted">
                       Archived {formatDate(pr.deletedAt, { includeTime: true })}
                     </p>
                   </div>

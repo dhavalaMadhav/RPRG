@@ -1,9 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { CurrencyInput } from '../src/components/ui/CurrencyInput.jsx';
 import { StatusBadge } from '../src/components/ui/StatusBadge.jsx';
 import { ITRMatrix } from '../src/components/forms/ITRMatrix.jsx';
 import { KYCMatrix } from '../src/components/forms/KYCMatrix.jsx';
+import { LandingPage } from '../src/features/landing/LandingPage.jsx';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
 
 describe('Frontend Component Tests', () => {
@@ -64,5 +66,19 @@ describe('Frontend Component Tests', () => {
       </ToastProvider>
     );
     expect(screen.getByText('Applicable to individuals only')).toBeInTheDocument();
+  });
+
+  it('LandingPage renders editorial headline, capabilities, and links Sign In / Access Portal to /login', () => {
+    render(
+      <MemoryRouter>
+        <LandingPage />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('RPRG')).toBeInTheDocument();
+    expect(screen.getByText('A unified')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Sign In/i })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: /Access Portal/i })).toHaveAttribute('href', '/login');
+    expect(screen.getByText(/Loan Proposal/)).toBeInTheDocument();
+    expect(screen.getByText(/Secure/)).toBeInTheDocument();
   });
 });
