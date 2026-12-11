@@ -1,10 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { CurrencyInput } from '../src/components/ui/CurrencyInput.jsx';
 import { StatusBadge } from '../src/components/ui/StatusBadge.jsx';
 import { ITRMatrix } from '../src/components/forms/ITRMatrix.jsx';
 import { KYCMatrix } from '../src/components/forms/KYCMatrix.jsx';
+import { BrandLogo } from '../src/components/shared/BrandLogo.jsx';
 import { LandingPage } from '../src/features/landing/LandingPage.jsx';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
 
@@ -74,11 +75,37 @@ describe('Frontend Component Tests', () => {
         <LandingPage />
       </MemoryRouter>
     );
-    expect(screen.getByText('RPRG')).toBeInTheDocument();
+    expect(screen.getByAltText(/RPRG Law Firm/i)).toBeInTheDocument();
     expect(screen.getByText('A unified')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Sign In/i })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: /Access Portal/i })).toHaveAttribute('href', '/login');
     expect(screen.getByText(/Loan Proposal/)).toBeInTheDocument();
     expect(screen.getByText(/Secure/)).toBeInTheDocument();
+  });
+
+  it('BrandLogo switches between black PNG in light mode and white PNG in dark mode', async () => {
+    document.documentElement.classList.remove('dark');
+    render(<BrandLogo />);
+    const img = screen.getByAltText('RPRG Law Firm');
+    expect(img.getAttribute('src')).toContain('rprg-logo-black');
+
+    document.documentElement.classList.add('dark');
+    await waitFor(() => {
+      expect(img.getAttribute('src')).toContain('rprg-logo-white');
+    });
+    document.documentElement.classList.remove('dark');
+  });
+
+  it('BrandLogo icon layout switches between black and white no-text PNGs', async () => {
+    document.documentElement.classList.remove('dark');
+    render(<BrandLogo layout="icon" />);
+    const img = screen.getByAltText('RPRG Law Firm');
+    expect(img.getAttribute('src')).toContain('rprg-logo-no-text-black');
+
+    document.documentElement.classList.add('dark');
+    await waitFor(() => {
+      expect(img.getAttribute('src')).toContain('rprg-logo-no-text-white');
+    });
+    document.documentElement.classList.remove('dark');
   });
 });

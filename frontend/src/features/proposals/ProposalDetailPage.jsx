@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { PERMISSIONS } from '../../constants/index.js';
 import { PageHeader, PermissionGuard } from '../../components/shared/PageHeader.jsx';
+import { BrandLogo } from '../../components/shared/BrandLogo.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 import { Dialog, ConfirmationDialog } from '../../components/ui/Dialog.jsx';
@@ -507,8 +508,11 @@ export function ProposalDetailPage() {
       >
         <div className="space-y-4">
           <div className="border-2 border-ink-primary p-5 bg-white text-black text-xs space-y-4 max-h-[65vh] overflow-y-auto">
-            <div className="flex justify-between font-bold border-b border-black pb-2">
-              <span>RPRG LAW FIRM — LOAN PROPOSAL FORM (PROVISIONAL)</span>
+            <div className="flex justify-between items-center font-bold border-b border-black pb-2">
+              <div className="flex items-center gap-2.5">
+                <BrandLogo forceTheme="light" alt="RPRG Law Firm" className="h-10 w-auto" />
+                <span>LOAN PROPOSAL FORM (PROVISIONAL)</span>
+              </div>
               <span>S. No.: {proposal.proposalNumber} | Date: {formatDate(proposal.proposalDate)}</span>
             </div>
             <p className="font-semibold">Page 1 — Applicant, KYC, ITR, Nature of Loan, GST &amp; Notes</p>

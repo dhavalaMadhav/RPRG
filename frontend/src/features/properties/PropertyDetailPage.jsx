@@ -16,6 +16,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { PERMISSIONS } from '../../constants/index.js';
 import { PageHeader, PermissionGuard } from '../../components/shared/PageHeader.jsx';
+import { BrandLogo } from '../../components/shared/BrandLogo.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 import { Dialog, ConfirmationDialog } from '../../components/ui/Dialog.jsx';
@@ -567,9 +568,9 @@ export function PropertyDetailPage() {
       >
         <div className="space-y-4">
           <div className="border-2 border-ink-primary p-4 bg-white text-black text-xs overflow-x-auto">
-            <div className="flex justify-between items-baseline mb-2">
+            <div className="flex justify-between items-center mb-2">
               <span className="text-[11px]">{property.propertyNumber}</span>
-              <span className="text-base font-bold tracking-wider">RPRG LAW FIRM</span>
+              <BrandLogo forceTheme="light" alt="RPRG Law Firm" className="h-12 w-auto" />
               <span className="font-semibold">Date : {formatDate(property.propertyDate)}</span>
             </div>
             <table className="w-full border-collapse border border-black">

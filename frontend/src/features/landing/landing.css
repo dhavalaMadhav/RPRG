@@ -53,12 +53,14 @@
 .rprg-landing .wordmark {
   grid-column: 1;
   justify-self: start;
-  font-size: 36px;
-  line-height: 36px;
-  font-weight: 700;
-  letter-spacing: -1.7px;
-  color: var(--ink);
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rprg-landing .wordmark-logo {
+  height: 44px;
+  width: auto;
+  display: block;
 }
 
 .rprg-landing .nav-signin {
@@ -597,9 +599,8 @@
     height: 70px;
   }
 
-  .rprg-landing .wordmark {
-    font-size: 30px;
-    line-height: 30px;
+  .rprg-landing .wordmark-logo {
+    height: 36px;
   }
 
   .rprg-landing .nav-signin {

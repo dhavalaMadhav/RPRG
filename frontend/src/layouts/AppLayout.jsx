@@ -27,6 +27,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { PERMISSIONS } from '../constants/index.js';
 import { settingsApi, searchApi } from '../services/masters.api.js';
+import { BrandLogo } from '../components/shared/BrandLogo.jsx';
 import { Dialog } from '../components/ui/Dialog.jsx';
 import { formatDate } from '../utils/format.js';
 
@@ -154,14 +155,18 @@ export function AppLayout() {
 
   const SidebarContent = ({ isMobile = false }) => (
     <div className="flex flex-col h-full bg-surface border-r border-line">
-      <div className="h-16 px-4 flex items-center justify-between border-b border-line shrink-0">
-        <Link to="/dashboard" className="flex items-baseline gap-2.5 min-w-0">
-          <span className="text-[22px] font-bold tracking-[-1px] text-accent leading-none">
-            RPRG
-          </span>
-          {(!collapsed || isMobile) && (
-            <span className="text-[12px] text-ink-muted truncate leading-none">ATFMS</span>
-          )}
+      <div
+        className={clsx(
+          'h-16 flex items-center justify-between border-b border-line shrink-0',
+          collapsed && !isMobile ? 'px-2' : 'px-4'
+        )}
+      >
+        <Link to="/dashboard" className="flex items-center min-w-0">
+          <BrandLogo
+            layout={collapsed && !isMobile ? 'icon' : 'horizontal'}
+            alt="RPRG Law Firm"
+            className={collapsed && !isMobile ? 'h-6 w-auto' : 'h-9 w-auto'}
+          />
         </Link>
         {!isMobile && (
           <button

@@ -4,6 +4,7 @@ import { authApi } from '../../services/auth.api.js';
 import { extractApiError } from '../../services/apiClient.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { Input } from '../../components/ui/FormControls.jsx';
+import { BrandLogo } from '../../components/shared/BrandLogo.jsx';
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -29,7 +30,7 @@ export function ForgotPasswordPage() {
     <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
       <div className="w-full max-w-md bg-surface border border-line rounded-[12px] p-8 space-y-5">
         <div className="pb-3 border-b border-divider">
-          <span className="text-[24px] font-bold tracking-[-1px] text-accent">RPRG</span>
+          <BrandLogo layout="horizontal" alt="RPRG Law Firm" className="h-9 w-auto" />
           <h1 className="text-[26px] font-normal tracking-[-0.7px] text-ink-primary mt-2">
             Password Recovery
           </h1>
@@ -99,7 +100,7 @@ export function ResetPasswordPage() {
     <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
       <div className="w-full max-w-md bg-surface border border-line rounded-[12px] p-8 space-y-5">
         <div className="pb-3 border-b border-divider">
-          <span className="text-[24px] font-bold tracking-[-1px] text-accent">RPRG</span>
+          <BrandLogo layout="horizontal" alt="RPRG Law Firm" className="h-9 w-auto" />
           <h1 className="text-[26px] font-normal tracking-[-0.7px] text-ink-primary mt-2">
             Set New Password
           </h1>

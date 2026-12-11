@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { BrandLogo } from '../../components/shared/BrandLogo.jsx';
 import './landing.css';
 
 function ArrowIcon() {
@@ -91,7 +92,12 @@ export function LandingPage() {
         {/* 1. NAVIGATION BAR */}
         <header className="header grid-3">
           <a href="#top" className="wordmark" aria-label="RPRG Portal Home">
-            RPRG
+            <BrandLogo
+              layout="horizontal"
+              forceTheme="light"
+              alt="RPRG Law Firm"
+              className="wordmark-logo"
+            />
           </a>
           <Link to="/login" className="nav-signin" aria-label="Sign In to RPRG Portal">
             <span className="signin-ring" aria-hidden="true" />

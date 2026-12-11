@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { authApi } from '../../services/auth.api.js';
 import { extractApiError } from '../../services/apiClient.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Button } from '../../components/ui/Button.jsx';
-import { Input } from '../../components/ui/FormControls.jsx';
+import { BrandLogo } from '../../components/shared/BrandLogo.jsx';
+import { AuthBackdropLayout, UnderlineFloatingInput } from './AuthShell.jsx';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -45,68 +46,52 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col justify-between p-6 sm:p-10">
-      <div className="max-w-md w-full mx-auto">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-[13px] text-ink-secondary hover:text-ink-primary transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
-          Back to RPRG Portal
-        </Link>
+    <AuthBackdropLayout backTo="/" backLabel="Back to RPRG Portal">
+      <div className="space-y-1.5 pb-3 border-b border-divider">
+        <div className="flex items-center justify-between">
+          <BrandLogo layout="horizontal" alt="RPRG Law Firm" className="h-9 w-auto" />
+          <span className="text-[12px] text-ink-muted">ATFMS</span>
+        </div>
+        <h1 className="text-[26px] font-normal tracking-[-0.7px] text-ink-primary leading-[1.2] pt-1">
+          Secure Employee Access
+        </h1>
+        <p className="text-[13px] text-ink-secondary leading-[1.45]">
+          Sign in with your firm credentials. Multi-factor authentication is required.
+        </p>
       </div>
 
-      <div className="w-full max-w-md mx-auto bg-surface border border-line rounded-[12px] p-8 sm:p-10 space-y-6 my-8">
-        <div className="space-y-3 pb-4 border-b border-divider">
-          <div className="flex items-baseline justify-between">
-            <span className="text-[28px] font-bold tracking-[-1.3px] text-accent leading-none">
-              RPRG
-            </span>
-            <span className="text-[12px] text-ink-muted">ATFMS</span>
-          </div>
-          <h1 className="text-[28px] font-normal tracking-[-0.8px] text-ink-primary leading-[1.2] pt-2">
-            Secure Employee Access
-          </h1>
-          <p className="text-[14px] text-ink-secondary leading-[1.5]">
-            Sign in with your firm credentials. Multi-factor authentication is required.
-          </p>
+      {error && (
+        <div
+          role="alert"
+          className="p-3 rounded-[10px] bg-danger-bg border border-danger/30 text-[13px] text-danger"
+        >
+          {error}
         </div>
+      )}
 
-        {error && (
-          <div
-            role="alert"
-            className="p-3.5 rounded-[6px] bg-danger-bg border border-danger/30 text-[13px] text-danger"
-          >
-            {error}
-          </div>
-        )}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <UnderlineFloatingInput
+          label="Email Address"
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <Input
-            label="Email Address"
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@rprglaw.in"
-          />
-
-          <div className="relative">
-            <Input
-              label="Password"
-              type={showPassword ? 'text' : 'password'}
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
-            />
+        <UnderlineFloatingInput
+          label="Password"
+          type={showPassword ? 'text' : 'password'}
+          required
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          endAdornment={
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3.5 top-[39px] text-ink-muted hover:text-ink-primary transition-colors"
+              className="absolute right-0 top-[29px] p-1 text-ink-muted hover:text-ink-primary transition-colors rounded-[4px]"
             >
               {showPassword ? (
                 <EyeOff className="w-4 h-4" strokeWidth={1.75} />
@@ -114,37 +99,33 @@ export function LoginPage() {
                 <Eye className="w-4 h-4" strokeWidth={1.75} />
               )}
             </button>
-          </div>
+          }
+        />
 
-          <div className="flex items-center justify-between text-[13px]">
-            <label className="inline-flex items-center gap-2 text-ink-secondary cursor-pointer">
-              <input
-                type="checkbox"
-                checked={rememberEmail}
-                onChange={(e) => setRememberEmail(e.target.checked)}
-                className="rounded border-line-strong"
-              />
-              Remember email
-            </label>
-            <Link to="/forgot-password" className="text-accent hover:underline">
-              Forgot password?
-            </Link>
-          </div>
-
-          <Button type="submit" loading={loading} className="w-full" size="lg">
-            Continue to MFA
-          </Button>
-        </form>
-
-        <div className="pt-4 border-t border-divider flex items-center justify-between text-[12px] text-ink-muted">
-          <span>RPRG Law Firm, Hyderabad</span>
-          <span>Halftone Systems</span>
+        <div className="flex items-center justify-between text-[13px] pt-1">
+          <label className="inline-flex items-center gap-2 text-ink-secondary cursor-pointer">
+            <input
+              type="checkbox"
+              checked={rememberEmail}
+              onChange={(e) => setRememberEmail(e.target.checked)}
+              className="rounded border-line-strong"
+            />
+            Remember email
+          </label>
+          <Link to="/forgot-password" className="text-accent hover:underline">
+            Forgot password?
+          </Link>
         </div>
-      </div>
 
-      <div className="text-center text-[12px] text-ink-muted">
-        Authorized Personnel Only
+        <Button type="submit" loading={loading} className="w-full !rounded-[13px]" size="lg">
+          Continue to MFA
+        </Button>
+      </form>
+
+      <div className="pt-3 border-t border-divider flex items-center justify-between text-[12px] text-ink-muted">
+        <span>RPRG Law Firm, Hyderabad</span>
+        <span>Halftone Systems</span>
       </div>
-    </div>
+    </AuthBackdropLayout>
   );
 }

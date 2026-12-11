@@ -113,6 +113,47 @@
     outline: 1.5px solid var(--accent);
     outline-offset: 2px;
   }
+
+  .login-floating-input:focus,
+  .login-floating-input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+.login-floating-label {
+  top: 29px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text-primary);
+  opacity: 0.55;
+  transition:
+    top 220ms var(--ease-out),
+    font-size 220ms var(--ease-out),
+    color 220ms var(--ease-out),
+    opacity 220ms var(--ease-out);
+}
+
+.login-floating-input:focus + .login-floating-label,
+.login-floating-input:not(:placeholder-shown) + .login-floating-label,
+.login-floating-input:-webkit-autofill + .login-floating-label {
+  top: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.login-floating-input:focus + .login-floating-label {
+  color: var(--accent);
+}
+
+.login-floating-input:-webkit-autofill,
+.login-floating-input:-webkit-autofill:hover,
+.login-floating-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-primary);
+  caret-color: var(--text-primary);
+  transition: background-color 99999s ease-out 0s;
 }
 
 @media (prefers-reduced-motion: reduce) {
