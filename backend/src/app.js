@@ -32,6 +32,10 @@ export function createApp() {
   app.set('trust proxy', 1);
   app.use(requestIdMiddleware);
 
+  const allowedOrigins = env.APP_ORIGIN.split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -41,7 +45,7 @@ export function createApp() {
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
           imgSrc: ["'self'", 'data:', 'blob:', 'https://maps.gstatic.com', 'https://maps.googleapis.com'],
-          connectSrc: ["'self'", env.APP_ORIGIN, 'https://maps.googleapis.com'],
+          connectSrc: ["'self'", ...allowedOrigins, 'https://maps.googleapis.com'],
         },
       },
       crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -50,7 +54,7 @@ export function createApp() {
 
   app.use(
     cors({
-      origin: env.APP_ORIGIN.split(',').map((o) => o.trim()),
+      origin: allowedOrigins,
       credentials: true,
       methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Request-Id', 'X-Part-Number'],

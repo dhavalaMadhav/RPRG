@@ -51,11 +51,22 @@ export function MfaPage() {
             code: code.trim(),
           });
 
+      // Confirm session cookies persisted before navigating so blocked cookies don't flash /dashboard
+      let verifiedUser = res.user;
+      try {
+        verifiedUser = await authApi.me();
+      } catch {
+        setError(
+          'Verification succeeded, but your browser did not retain the session cookie. Ensure third-party cookies are enabled or access the portal through its primary HTTPS URL.'
+        );
+        return;
+      }
+
       if (res.recoveryCodes && res.recoveryCodes.length > 0) {
         setNewRecoveryCodes(res.recoveryCodes);
-        setUser(res.user);
+        setUser(verifiedUser);
       } else {
-        setUser(res.user);
+        setUser(verifiedUser);
         setMfaChallenge(null);
         navigate('/dashboard', { replace: true });
       }

@@ -29,14 +29,34 @@ const MAX_FAILED_LOGINS = 5;
 const LOCK_DURATION_MS = 15 * 60 * 1000;
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function setAuthCookies(res, { accessToken, refreshToken, csrfToken }) {
+function resolveCookieOptions(req) {
   const env = getEnv();
-  const isProd = env.NODE_ENV === 'production';
-  const sameSite = isProd ? 'none' : 'lax';
+  const forwardedProto = String(req?.headers?.['x-forwarded-proto'] || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  const origin = String(req?.headers?.origin || '').trim().toLowerCase();
+  const isHttps =
+    env.NODE_ENV === 'production' ||
+    Boolean(req?.secure) ||
+    forwardedProto === 'https' ||
+    origin.startsWith('https://');
+  const host = String(req?.get?.('host') || req?.headers?.host || '').toLowerCase();
+  const isCrossOrigin = Boolean(origin && host && !origin.endsWith(`://${host}`));
+
+  return {
+    secure: isHttps,
+    // Cross-site requests over HTTPS require SameSite=None; Secure even if NODE_ENV is not 'production'
+    sameSite: isHttps && (isCrossOrigin || env.NODE_ENV === 'production') ? 'none' : 'lax',
+  };
+}
+
+export function setAuthCookies(res, { accessToken, refreshToken, csrfToken }, req = null) {
+  const { secure, sameSite } = resolveCookieOptions(req);
 
   res.cookie('rprg_access', accessToken, {
     httpOnly: true,
-    secure: isProd,
+    secure,
     sameSite,
     maxAge: 15 * 60 * 1000,
     path: '/',
@@ -44,7 +64,7 @@ export function setAuthCookies(res, { accessToken, refreshToken, csrfToken }) {
 
   res.cookie('rprg_refresh', refreshToken, {
     httpOnly: true,
-    secure: isProd,
+    secure,
     sameSite,
     maxAge: REFRESH_TTL_MS,
     path: '/api/v1/auth',
@@ -52,20 +72,18 @@ export function setAuthCookies(res, { accessToken, refreshToken, csrfToken }) {
 
   res.cookie('rprg_csrf', csrfToken, {
     httpOnly: false,
-    secure: isProd,
+    secure,
     sameSite,
     maxAge: REFRESH_TTL_MS,
     path: '/',
   });
 }
 
-export function clearAuthCookies(res) {
-  const env = getEnv();
-  const isProd = env.NODE_ENV === 'production';
-  const sameSite = isProd ? 'none' : 'lax';
-  res.clearCookie('rprg_access', { path: '/', secure: isProd, sameSite });
-  res.clearCookie('rprg_refresh', { path: '/api/v1/auth', secure: isProd, sameSite });
-  res.clearCookie('rprg_csrf', { path: '/', secure: isProd, sameSite });
+export function clearAuthCookies(res, req = null) {
+  const { secure, sameSite } = resolveCookieOptions(req);
+  res.clearCookie('rprg_access', { path: '/', secure, sameSite });
+  res.clearCookie('rprg_refresh', { path: '/api/v1/auth', secure, sameSite });
+  res.clearCookie('rprg_csrf', { path: '/', secure, sameSite });
 }
 
 async function getRolePermissions(roleName) {

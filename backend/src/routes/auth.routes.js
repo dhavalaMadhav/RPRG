@@ -76,7 +76,7 @@ router.post(
         { challengeToken: req.body.mfaChallengeToken, code: req.body.code },
         req
       );
-      setAuthCookies(res, result);
+      setAuthCookies(res, result, req);
       sendSuccess(res, {
         user: result.user,
         recoveryCodes: result.recoveryCodes,
@@ -103,7 +103,7 @@ router.post(
         { challengeToken: req.body.mfaChallengeToken, recoveryCode: req.body.recoveryCode },
         req
       );
-      setAuthCookies(res, result);
+      setAuthCookies(res, result, req);
       sendSuccess(res, {
         user: result.user,
         csrfToken: result.csrfToken,
@@ -150,13 +150,13 @@ router.post('/refresh', async (req, res, next) => {
   try {
     const token = req.cookies?.rprg_refresh || req.body?.refreshToken;
     const result = await refreshSession(token, req);
-    setAuthCookies(res, result);
+    setAuthCookies(res, result, req);
     sendSuccess(res, {
       user: result.user,
       csrfToken: result.csrfToken,
     });
   } catch (err) {
-    clearAuthCookies(res);
+    clearAuthCookies(res, req);
     next(err);
   }
 });
@@ -164,7 +164,7 @@ router.post('/refresh', async (req, res, next) => {
 router.post('/logout', authenticate, async (req, res, next) => {
   try {
     await logoutSession({ sessionId: req.user.sessionId, user: req.user }, req);
-    clearAuthCookies(res);
+    clearAuthCookies(res, req);
     sendSuccess(res, { loggedOut: true });
   } catch (err) {
     next(err);
@@ -174,7 +174,7 @@ router.post('/logout', authenticate, async (req, res, next) => {
 router.post('/logout-all', authenticate, async (req, res, next) => {
   try {
     await logoutAllSessions({ userId: req.user.id, user: req.user }, req);
-    clearAuthCookies(res);
+    clearAuthCookies(res, req);
     sendSuccess(res, { loggedOutAll: true });
   } catch (err) {
     next(err);
