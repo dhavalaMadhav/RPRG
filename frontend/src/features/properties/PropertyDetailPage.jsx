@@ -16,7 +16,6 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { PERMISSIONS } from '../../constants/index.js';
 import { PageHeader, PermissionGuard } from '../../components/shared/PageHeader.jsx';
-import { BrandLogo } from '../../components/shared/BrandLogo.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 import { Dialog, ConfirmationDialog } from '../../components/ui/Dialog.jsx';
@@ -567,145 +566,161 @@ export function PropertyDetailPage() {
         maxWidth="max-w-5xl"
       >
         <div className="space-y-4">
-          <div className="border-2 border-ink-primary p-4 bg-white text-black text-xs overflow-x-auto">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-[11px]">{property.propertyNumber}</span>
-              <BrandLogo forceTheme="light" alt="RPRG Law Firm" className="h-12 w-auto" />
-              <span className="font-semibold">Date : {formatDate(property.propertyDate)}</span>
-            </div>
-            <table className="w-full border-collapse border border-black">
-              <tbody>
-                <tr>
-                  <td className="border border-black p-2 w-1/2 align-top">
-                    <div className="font-semibold border-b border-gray-400 pb-1 mb-1">
-                      Owner / Contact No. / Email ID / Address
-                    </div>
-                    {(property.owners || []).map((o, i) => (
-                      <div key={i} className="mb-1">
-                        {o.partyId?.name} | {o.partyId?.mobile} | {o.partyId?.email}
-                        <br />
-                        {o.partyId?.fullAddressText}
-                      </div>
-                    ))}
-                  </td>
-                  <td className="border border-black p-2 w-1/2 align-top">
-                    <div className="font-semibold border-b border-gray-400 pb-1 mb-1">
-                      Reference Name / Contact No. / Email ID / Address
-                    </div>
-                    {property.referencePartyId ? (
-                      <div>
-                        {property.referencePartyId.name} | {property.referencePartyId.mobile} |{' '}
-                        {property.referencePartyId.email}
-                        <br />
-                        {property.referencePartyId.fullAddressText}
-                      </div>
-                    ) : (
-                      'Not provided'
-                    )}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          <div className="p-5 bg-gray-200 text-black text-xs overflow-x-auto rounded-[8px]">
+            <div className="bg-white border border-gray-300 shadow-sm p-6 space-y-2">
+              <div className="flex justify-between items-center mb-1">
+                <span className="w-[28%] text-[11px] text-gray-600">{property.propertyNumber}</span>
+                <span className="w-[44%] text-center text-[14px] font-bold tracking-wide">
+                  RPRG LAW FIRM
+                </span>
+                <span className="w-[28%] text-right font-semibold">
+                  Date :{' '}
+                  <span className="inline-block min-w-[110px] border-b border-black font-normal text-left px-1">
+                    {formatDate(property.propertyDate)}
+                  </span>
+                </span>
+              </div>
 
-            <table className="w-full border-collapse border border-black -mt-[1px]">
-              <thead>
-                <tr className="bg-gray-100">
-                  <th className="border border-black p-1.5 text-left">Property Details</th>
-                  <th className="border border-black p-1.5 text-left">Extent</th>
-                  <th className="border border-black p-1.5 text-left">Sy. No.</th>
-                  <th className="border border-black p-1.5 text-left">Village</th>
-                  <th className="border border-black p-1.5 text-left">Mandal/Taluq</th>
-                  <th className="border border-black p-1.5 text-left">District</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(property.parcels || []).map((p, i) => (
-                  <tr key={i}>
-                    <td className="border border-black p-1.5">{p.propertyDetails}</td>
-                    <td className="border border-black p-1.5">
-                      {p.extent ? `${p.extent} ${p.extentUnit}` : ''}
-                    </td>
-                    <td className="border border-black p-1.5">{p.surveyNumber}</td>
-                    <td className="border border-black p-1.5">{p.villageName}</td>
-                    <td className="border border-black p-1.5">{p.mandalName}</td>
-                    <td className="border border-black p-1.5">{p.districtName}</td>
+              <div className="grid grid-cols-2 border border-black">
+                <div className="p-2 border-r-[3px] border-double border-black space-y-1">
+                  <div className="font-semibold">Owner / Contact No. / Email ID / Address</div>
+                  {[
+                    property.owners?.[0]?.partyId?.name || '',
+                    property.owners?.[0]?.partyId?.mobile || '',
+                    property.owners?.[0]?.partyId?.email || '',
+                    property.owners?.[0]?.partyId?.fullAddressText || '',
+                  ].map((line, i) => (
+                    <div key={i} className="border-b border-black min-h-[18px]">
+                      {line}
+                    </div>
+                  ))}
+                </div>
+                <div className="p-2 space-y-1">
+                  <div className="font-semibold">Reference Name / Contact No. / Email ID / Address</div>
+                  {[
+                    property.referencePartyId?.name || '',
+                    property.referencePartyId?.mobile || '',
+                    property.referencePartyId?.email || '',
+                    property.referencePartyId?.fullAddressText || '',
+                  ].map((line, i) => (
+                    <div key={i} className="border-b border-black min-h-[18px]">
+                      {line}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <table className="w-full border-collapse border border-black table-fixed">
+                <colgroup>
+                  <col className="w-[22%]" />
+                  <col className="w-[15%]" />
+                  <col className="w-[14%]" />
+                  <col className="w-[17%]" />
+                  <col className="w-[16%]" />
+                  <col className="w-[16%]" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th className="border border-black p-1.5 text-center font-semibold">Property Details</th>
+                    <th className="border border-black p-1.5 text-center font-semibold">Extent</th>
+                    <th className="border border-black p-1.5 text-center font-semibold">Sy. No.</th>
+                    <th className="border border-black p-1.5 text-center font-semibold">Village</th>
+                    <th className="border border-black p-1.5 text-center font-semibold">Mandal/Taluq</th>
+                    <th className="border border-black p-1.5 text-center font-semibold">District</th>
                   </tr>
-                ))}
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">Title</th>
-                  <td colSpan={5} className="border border-black p-1.5">
-                    {property.titleDetails}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-
-            <table className="w-full border-collapse border border-black -mt-[1px]">
-              <tbody>
-                <tr>
-                  <th className="border border-black p-1.5 text-left w-44 bg-gray-100">
-                    Sale / Dev. / Others
-                  </th>
-                  <td className="border border-black p-1.5 w-40">{property.transactionType}</td>
-                  <td rowSpan={8} className="border border-black p-2 align-top">
-                    <div className="font-semibold mb-1">General Notes</div>
-                    <div className="whitespace-pre-wrap">{property.generalNotes || '—'}</div>
-                  </td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">
-                    Nature of Land use / zone
-                  </th>
-                  <td className="border border-black p-1.5">{property.landUseLabel}</td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">
-                    Any Third Party Agreements
-                  </th>
-                  <td className="border border-black p-1.5">
-                    {property.thirdPartyAgreements?.status}
-                  </td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">Court Cases</th>
-                  <td className="border border-black p-1.5">{property.courtCases?.status}</td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">Owner Rate</th>
-                  <td className="border border-black p-1.5">
-                    {formatINR(property.valuations?.ownerRate?.amount)}
-                  </td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">Card Value</th>
-                  <td className="border border-black p-1.5">
-                    {formatINR(property.valuations?.cardValue?.amount)}
-                  </td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">Market Value</th>
-                  <td className="border border-black p-1.5">
-                    {formatINR(property.valuations?.marketValue?.amount)}
-                  </td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">
-                    Any Other Issues
-                  </th>
-                  <td className="border border-black p-1.5">
-                    {property.otherIssuesStatus} {property.otherIssues}
-                  </td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">
-                    Land Mark Of Property
-                  </th>
-                  <td colSpan={2} className="border border-black p-1.5">
-                    {property.landmark}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {(property.parcels?.length ? property.parcels : [{}]).map((p, i) => (
+                    <tr key={i}>
+                      <td className="border border-black p-1.5 h-7">{p.propertyDetails || ''}</td>
+                      <td className="border border-black p-1.5">
+                        {p.extent ? `${p.extent} ${p.extentUnit}` : ''}
+                      </td>
+                      <td className="border border-black p-1.5">{p.surveyNumber || ''}</td>
+                      <td className="border border-black p-1.5">{p.villageName || ''}</td>
+                      <td className="border border-black p-1.5">{p.mandalName || ''}</td>
+                      <td className="border border-black p-1.5">{p.districtName || ''}</td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <th className="border border-black p-1.5 text-center font-semibold">Title</th>
+                    <td colSpan={5} className="border border-black p-1.5">
+                      {property.titleDetails || ''}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="border border-black p-1.5 text-left font-semibold">
+                      Sale / Dev. / Others
+                    </th>
+                    <td className="border border-black p-1.5">{property.transactionType || ''}</td>
+                    <td colSpan={4} rowSpan={8} className="border border-black p-2 align-top">
+                      <div className="font-semibold mb-1">General Notes</div>
+                      <div className="whitespace-pre-wrap">{property.generalNotes || ''}</div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="border border-black p-1.5 text-left font-semibold">
+                      Nature of Land use / zone
+                    </th>
+                    <td className="border border-black p-1.5">{property.landUseLabel || ''}</td>
+                  </tr>
+                  <tr>
+                    <th className="border border-black p-1.5 text-left font-semibold">
+                      Any Third Party Agreements
+                    </th>
+                    <td className="border border-black p-1.5">
+                      {property.thirdPartyAgreements?.status || ''}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="border border-black p-1.5 text-left font-semibold">Court Cases</th>
+                    <td className="border border-black p-1.5">{property.courtCases?.status || ''}</td>
+                  </tr>
+                  <tr>
+                    <th className="border border-black p-1.5 text-left font-semibold">Owner Rate</th>
+                    <td className="border border-black p-1.5">
+                      {property.valuations?.ownerRate?.amount
+                        ? formatINR(property.valuations.ownerRate.amount)
+                        : ''}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="border border-black p-1.5 text-left font-semibold">Card Value</th>
+                    <td className="border border-black p-1.5">
+                      {property.valuations?.cardValue?.amount
+                        ? formatINR(property.valuations.cardValue.amount)
+                        : ''}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="border border-black p-1.5 text-left font-semibold">Market Value</th>
+                    <td className="border border-black p-1.5">
+                      {property.valuations?.marketValue?.amount
+                        ? formatINR(property.valuations.marketValue.amount)
+                        : ''}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="border border-black p-1.5 text-left font-semibold">
+                      Any Other Issues
+                    </th>
+                    <td className="border border-black p-1.5">
+                      {[property.otherIssuesStatus !== 'NOT_PROVIDED' ? property.otherIssuesStatus : '', property.otherIssues]
+                        .filter(Boolean)
+                        .join(' — ')}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colSpan={6} className="border border-black p-1.5 font-semibold">
+                      Land Mark Of Property
+                      {property.landmark ? (
+                        <span className="font-normal"> : {property.landmark}</span>
+                      ) : null}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => window.print()}>

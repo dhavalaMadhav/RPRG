@@ -347,7 +347,7 @@ export function GenerateReportPage() {
             title="Report Preview"
             srcDoc={previewHtml}
             sandbox=""
-            className="w-full h-[650px] border border-line rounded-lg bg-white"
+            className="w-full h-[700px] border border-line rounded-lg bg-white"
           />
         </div>
       )}

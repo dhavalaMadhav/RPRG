@@ -211,7 +211,7 @@ export async function ensureSystemDefaults() {
       name: 'Provisional Loan Proposal Form (2-Page Structure)',
       description: 'Preserves Page 1 and Page 2 structure from the RPRG Loan Proposal Form guide.',
       targetResourceType: 'PROPOSAL',
-      orientation: 'portrait',
+      orientation: 'landscape',
       supportedFormats: ['PDF', 'DOCX'],
       supportedLanguages: ['en', 'te', 'hi'],
     },

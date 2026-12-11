@@ -10,7 +10,6 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { PERMISSIONS } from '../../constants/index.js';
 import { PageHeader, PermissionGuard } from '../../components/shared/PageHeader.jsx';
-import { BrandLogo } from '../../components/shared/BrandLogo.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 import { Dialog, ConfirmationDialog } from '../../components/ui/Dialog.jsx';
@@ -498,93 +497,339 @@ export function ProposalDetailPage() {
       {activeTab === 'Version History' && <VersionComparison versions={versions} />}
       {activeTab === 'Activity' && <AuditTimeline events={activity} />}
 
-      {/* Provisional Original Loan Proposal Form View Modal */}
+      {/* Original Loan Proposal Form View Modal */}
       <Dialog
         open={printOpen}
         onClose={() => setPrintOpen(false)}
-        title="Provisional Loan Proposal Form View (2-Page Structure)"
-        description="Preserves Page 1 and Page 2 field organization from the Loan Proposal Form guide. Subject to client layout confirmation."
+        title="Original Loan Proposal Form View (2-Page Structure)"
+        description="Matches the RPRG Law Firm Loan Proposal Form Page 1 and Page 2 layout."
         maxWidth="max-w-5xl"
       >
         <div className="space-y-4">
-          <div className="border-2 border-ink-primary p-5 bg-white text-black text-xs space-y-4 max-h-[65vh] overflow-y-auto">
-            <div className="flex justify-between items-center font-bold border-b border-black pb-2">
-              <div className="flex items-center gap-2.5">
-                <BrandLogo forceTheme="light" alt="RPRG Law Firm" className="h-10 w-auto" />
-                <span>LOAN PROPOSAL FORM (PROVISIONAL)</span>
+          <div className="p-5 bg-gray-200 text-black text-xs space-y-5 max-h-[68vh] overflow-y-auto rounded-[8px]">
+            {/* Page 1 */}
+            <div className="bg-white border border-gray-300 shadow-sm p-6 space-y-3">
+              <div className="flex justify-between items-start">
+                <div className="w-[28%] font-semibold">
+                  S.NO. : <span className="font-normal">{proposal.proposalNumber}</span>
+                </div>
+                <div className="w-[44%] text-center">
+                  <div className="text-[14px] font-bold tracking-wide">RPRG LAW FIRM</div>
+                  <div className="text-[12px] font-bold mt-0.5">PROPOSAL DETAILS</div>
+                </div>
+                <div className="w-[28%] text-right font-semibold">
+                  DATE :{' '}
+                  <span className="inline-block min-w-[110px] border-b border-black font-normal text-left px-1">
+                    {formatDate(proposal.proposalDate)}
+                  </span>
+                </div>
               </div>
-              <span>S. No.: {proposal.proposalNumber} | Date: {formatDate(proposal.proposalDate)}</span>
-            </div>
-            <p className="font-semibold">Page 1 — Applicant, KYC, ITR, Nature of Loan, GST &amp; Notes</p>
-            <table className="w-full border-collapse border border-black">
-              <tbody>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100 w-44">Borrower Name &amp; Address</th>
-                  <td className="border border-black p-1.5">
-                    {proposal.borrowerPartyId?.name} — {proposal.borrowerPartyId?.fullAddressText}
-                  </td>
-                  <th className="border border-black p-1.5 text-left bg-gray-100 w-36">Mobile / Email</th>
-                  <td className="border border-black p-1.5">
-                    {proposal.borrowerPartyId?.mobile} / {proposal.borrowerPartyId?.email}
-                  </td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">Reference Name &amp; Address</th>
-                  <td colSpan={3} className="border border-black p-1.5">
-                    {proposal.referencePartyId?.name} — {proposal.referencePartyId?.mobile} —{' '}
-                    {proposal.referencePartyId?.fullAddressText}
-                  </td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">Nature of Loan &amp; GST</th>
-                  <td colSpan={3} className="border border-black p-1.5">
-                    {proposal.loanTypeLabel} | GST:{' '}
-                    {(proposal.gstRecords || [])
-                      .map((g) => `${g.registrationStatus} ${g.gstin}`)
-                      .join('; ')}
-                  </td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">Notes</th>
-                  <td colSpan={3} className="border border-black p-1.5">{proposal.notes || '—'}</td>
-                </tr>
-              </tbody>
-            </table>
 
-            <p className="font-semibold pt-2">Page 2 — Loan Details, Property Valuations, Promoter &amp; Loan Narrative</p>
-            <table className="w-full border-collapse border border-black">
-              <tbody>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100 w-44">Loan Amount Required</th>
-                  <td className="border border-black p-1.5 font-bold">
-                    {formatINR(proposal.requestedLoanAmount)}
-                  </td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">Linked Properties</th>
-                  <td className="border border-black p-1.5">
-                    {(proposal.linkedProperties || [])
-                      .map(
-                        (lp) =>
-                          `${lp.property.propertyNumber}: Card ${formatINR(lp.property.valuations?.cardValue?.amount)}, Market ${formatINR(lp.property.valuations?.marketValue?.amount)}`
-                      )
-                      .join(' | ') || 'None'}
-                  </td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">Details of the Promoter / Borrower</th>
-                  <td className="border border-black p-1.5 whitespace-pre-wrap">
-                    {proposal.promoterBorrowerDetails || '—'}
-                  </td>
-                </tr>
-                <tr>
-                  <th className="border border-black p-1.5 text-left bg-gray-100">Nature of the Loan</th>
-                  <td className="border border-black p-1.5 whitespace-pre-wrap">
-                    {proposal.natureOfLoanNarrative || '—'}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+              <div className="border border-black">
+                {/* Borrower & Reference */}
+                <div className="grid grid-cols-2 border-b border-black">
+                  <div className="p-2.5 border-r border-black space-y-1">
+                    <div className="font-semibold">Borrower Name &amp; Address :</div>
+                    <div className="border-b border-black min-h-[18px]">
+                      {proposal.borrowerPartyId?.name || ''}
+                    </div>
+                    <div className="border-b border-black min-h-[18px]">
+                      {proposal.borrowerPartyId?.fullAddressText || ''}
+                    </div>
+                    <div className="flex items-end gap-1.5 pt-0.5">
+                      <span className="font-semibold whitespace-nowrap">Mobile No. :</span>
+                      <span className="flex-1 border-b border-black min-h-[16px]">
+                        {proposal.borrowerPartyId?.mobile || ''}
+                      </span>
+                    </div>
+                    <div className="flex items-end gap-1.5">
+                      <span className="font-semibold whitespace-nowrap">Email Id :</span>
+                      <span className="flex-1 border-b border-black min-h-[16px]">
+                        {proposal.borrowerPartyId?.email || ''}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="p-2.5 space-y-1">
+                    <div className="font-semibold">Reference Name &amp; Address :</div>
+                    <div className="border-b border-black min-h-[18px]">
+                      {proposal.referencePartyId?.name || ''}
+                    </div>
+                    <div className="border-b border-black min-h-[18px]">
+                      {proposal.referencePartyId?.fullAddressText || ''}
+                    </div>
+                    <div className="flex items-end gap-1.5 pt-0.5">
+                      <span className="font-semibold whitespace-nowrap">Mobile No. :</span>
+                      <span className="flex-1 border-b border-black min-h-[16px]">
+                        {proposal.referencePartyId?.mobile || ''}
+                      </span>
+                    </div>
+                    <div className="flex items-end gap-1.5">
+                      <span className="font-semibold whitespace-nowrap">Email Id :</span>
+                      <span className="flex-1 border-b border-black min-h-[16px]">
+                        {proposal.referencePartyId?.email || ''}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* KYC & ITR Side-by-Side */}
+                <div className="grid grid-cols-2 border-b border-black">
+                  <table className="w-full border-collapse border-r border-black">
+                    <thead>
+                      <tr>
+                        <th className="border-b border-r border-black p-1.5 text-center w-[12%]">S.NO.</th>
+                        <th className="border-b border-r border-black p-1.5 text-center w-[32%]">KYC</th>
+                        <th className="border-b border-r border-black p-1.5 text-center w-[28%]">PAN Card</th>
+                        <th className="border-b border-black p-1.5 text-center w-[28%]">Aadhar Card</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Array.from({ length: Math.max(4, (proposal.kycRecords || []).length) }).map((_, i) => {
+                        const k = (proposal.kycRecords || [])[i];
+                        return (
+                          <tr key={i} className="border-b last:border-b-0 border-black">
+                            <td className="border-r border-black p-1.5 text-center h-6">{k ? `${i + 1}.` : ''}</td>
+                            <td className="border-r border-black p-1.5">{k?.partyLabel || ''}</td>
+                            <td className="border-r border-black p-1.5">
+                              {k && k.panStatus !== 'NOT_PROVIDED'
+                                ? `${k.panStatus}${k.panMasked ? ` (${k.panMasked})` : ''}`
+                                : ''}
+                            </td>
+                            <td className="p-1.5">
+                              {k && k.partyRole !== 'FIRM_COMPANY' && k.aadhaarStatus !== 'NOT_PROVIDED'
+                                ? `${k.aadhaarStatus}${k.aadhaarMasked ? ` (${k.aadhaarMasked})` : ''}`
+                                : ''}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+
+                  {(() => {
+                    const years = [...new Set((proposal.itrRecords || []).map((r) => r.yearLabel))];
+                    const itrYears = years.length > 0 ? years : ['2026-27', '2025-26', '2024-25'];
+                    const parties = [];
+                    const seen = new Set();
+                    for (const r of proposal.itrRecords || []) {
+                      const key = `${r.partyRole}::${r.partyLabel}`;
+                      if (!seen.has(key)) {
+                        seen.add(key);
+                        parties.push({ partyRole: r.partyRole, partyLabel: r.partyLabel });
+                      }
+                    }
+                    const rowCount = Math.max(4, parties.length);
+                    return (
+                      <table className="w-full border-collapse">
+                        <thead>
+                          <tr>
+                            <th className="border-b border-r border-black p-1.5 text-center w-[12%]">S.NO.</th>
+                            <th className="border-b border-r border-black p-1.5 text-center w-[28%]">ITR</th>
+                            {itrYears.map((yr, yi) => (
+                              <th
+                                key={yr}
+                                className={`border-b border-black p-1.5 text-center ${
+                                  yi < itrYears.length - 1 ? 'border-r' : ''
+                                }`}
+                              >
+                                {yr}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {Array.from({ length: rowCount }).map((_, i) => {
+                            const p = parties[i];
+                            return (
+                              <tr key={i} className="border-b last:border-b-0 border-black">
+                                <td className="border-r border-black p-1.5 text-center h-6">
+                                  {p ? `${i + 1}.` : ''}
+                                </td>
+                                <td className="border-r border-black p-1.5">{p?.partyLabel || ''}</td>
+                                {itrYears.map((yr, yi) => {
+                                  const cell = p
+                                    ? (proposal.itrRecords || []).find(
+                                        (r) =>
+                                          r.partyRole === p.partyRole &&
+                                          r.partyLabel === p.partyLabel &&
+                                          r.yearLabel === yr
+                                      )
+                                    : null;
+                                  return (
+                                    <td
+                                      key={yr}
+                                      className={`p-1.5 ${yi < itrYears.length - 1 ? 'border-r border-black' : ''}`}
+                                    >
+                                      {cell && cell.status !== 'NOT_PROVIDED' ? cell.status : ''}
+                                    </td>
+                                  );
+                                })}
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    );
+                  })()}
+                </div>
+
+                {/* Nature of Loan & GST Details */}
+                <div className="grid grid-cols-2">
+                  <div className="border-r border-black">
+                    <div className="p-1.5 border-b border-black font-semibold">
+                      Nature of Loan :{' '}
+                      <span className="font-normal">
+                        {[proposal.loanTypeLabel, proposal.bankName].filter(Boolean).join(' | ')}
+                      </span>
+                    </div>
+                    <div className="h-5 border-b border-black" />
+                    <div className="h-5" />
+                  </div>
+                  <div>
+                    <div className="p-1.5 border-b border-black font-semibold">
+                      GST Details{' '}
+                      {(proposal.gstRecords || []).some(
+                        (g) => g.registrationStatus !== 'NOT_PROVIDED' || g.gstin
+                      ) && (
+                        <span className="font-normal">
+                          :{' '}
+                          {(proposal.gstRecords || [])
+                            .map((g) => `${g.registrationStatus} ${g.gstin || ''}`.trim())
+                            .join('; ')}
+                        </span>
+                      )}
+                    </div>
+                    <div className="h-5 border-b border-black" />
+                    <div className="h-5" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <span className="font-semibold">Notes : </span>
+                <span className="whitespace-pre-wrap">{proposal.notes || ''}</span>
+              </div>
+            </div>
+
+            {/* Page 2 */}
+            <div className="bg-white border border-gray-300 shadow-sm p-6 space-y-5">
+              <div className="border border-black">
+                <div className="grid grid-cols-12 border-b border-black">
+                  <div className="col-span-6 border-r border-black">
+                    <table className="w-full border-collapse">
+                      <thead>
+                        <tr>
+                          <th className="border-b border-r border-black p-1.5 text-left">Nature of loan</th>
+                          <th className="border-b border-r border-black p-1.5 text-left">Loan amount</th>
+                          <th className="border-b border-r border-black p-1.5 text-left">EMI</th>
+                          <th className="border-b border-r border-black p-1.5 text-left">Bank</th>
+                          <th className="border-b border-black p-1.5 text-left">Remarks</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Array.from({ length: Math.max(4, (proposal.existingLoans || []).length) }).map(
+                          (_, i) => {
+                            const l = (proposal.existingLoans || [])[i];
+                            return (
+                              <tr key={i} className="border-b last:border-b-0 border-black">
+                                <td className="border-r border-black p-1.5 h-6">{l?.loanNature || ''}</td>
+                                <td className="border-r border-black p-1.5">
+                                  {l?.loanAmount ? formatINR(l.loanAmount) : ''}
+                                </td>
+                                <td className="border-r border-black p-1.5">
+                                  {l ? (l.emi ? formatINR(l.emi) : 'TBC') : ''}
+                                </td>
+                                <td className="border-r border-black p-1.5">{l?.bankName || ''}</td>
+                                <td className="p-1.5">{l?.remarks || ''}</td>
+                              </tr>
+                            );
+                          }
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="col-span-6 p-2.5 space-y-1.5">
+                    <div className="font-semibold">Property Details :</div>
+                    {Array.from({
+                      length: Math.max(3, (proposal.linkedProperties || []).length),
+                    }).map((_, i) => {
+                      const lp = (proposal.linkedProperties || [])[i];
+                      return (
+                        <div key={i} className="border-b border-black min-h-[18px]">
+                          {lp
+                            ? `${lp.property.propertyNumber}${
+                                lp.property.description ? ` — ${lp.property.description}` : ''
+                              }`
+                            : ''}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-12">
+                  <div className="col-span-6 border-r border-black p-2 min-h-[42px]">
+                    <div className="font-semibold">Loan amount required :</div>
+                    <div className="mt-1 font-semibold">
+                      {proposal.requestedLoanAmount ? formatINR(proposal.requestedLoanAmount) : ''}
+                    </div>
+                  </div>
+                  <div className="col-span-6 p-2 min-h-[42px] grid grid-cols-2 gap-3">
+                    <div>
+                      <div className="font-semibold">Card Value :</div>
+                      <div className="mt-1">
+                        {(proposal.linkedProperties || [])
+                          .map((lp) =>
+                            lp.property.valuations?.cardValue?.amount
+                              ? `${lp.property.propertyNumber}: ${formatINR(
+                                  lp.property.valuations.cardValue.amount
+                                )}`
+                              : ''
+                          )
+                          .filter(Boolean)
+                          .join('; ')}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="font-semibold">Market Value :</div>
+                      <div className="mt-1">
+                        {(proposal.linkedProperties || [])
+                          .map((lp) =>
+                            lp.property.valuations?.marketValue?.amount
+                              ? `${lp.property.propertyNumber}: ${formatINR(
+                                  lp.property.valuations.marketValue.amount
+                                )}`
+                              : ''
+                          )
+                          .filter(Boolean)
+                          .join('; ')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2 space-y-3">
+                <div className="grid grid-cols-2 text-center font-bold uppercase">
+                  <div>DETAILS OF THE PROMOTER / BORROWER</div>
+                  <div>NATURE OF THE LOAN</div>
+                </div>
+                {proposal.promoterBorrowerDetails || proposal.natureOfLoanNarrative ? (
+                  <div className="grid grid-cols-2 gap-4 border-t border-b border-black py-2 min-h-[96px]">
+                    <div className="whitespace-pre-wrap border-r border-gray-300 pr-3">
+                      {proposal.promoterBorrowerDetails || ''}
+                    </div>
+                    <div className="whitespace-pre-wrap">{proposal.natureOfLoanNarrative || ''}</div>
+                  </div>
+                ) : (
+                  <div className="space-y-4 pt-1">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <div key={i} className="border-b border-black h-4" />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => window.print()}>

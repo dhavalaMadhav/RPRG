@@ -45,11 +45,16 @@ export async function renderSnapshotFile(snapshot, actorName) {
   let mimeType;
   let ext;
 
+  const resolvedOrientation =
+    template?.code === 'PROV_PROPERTY_FORM' || template?.code === 'PROV_LOAN_PROPOSAL_FORM'
+      ? 'landscape'
+      : template?.orientation || 'landscape';
+
   if (snapshot.format === 'PDF') {
     buffer = await generatePdfBuffer({
       snapshotData: snapshot.snapshotData,
       templateCode: snapshot.templateCode,
-      orientation: template?.orientation || (snapshot.snapshotData.resourceType === 'PROPERTY' ? 'landscape' : 'portrait'),
+      orientation: resolvedOrientation,
       language: snapshot.language,
       reportNumber: snapshot.reportNumber,
       generatedAt: snapshot.generatedAt,
@@ -60,7 +65,8 @@ export async function renderSnapshotFile(snapshot, actorName) {
   } else if (snapshot.format === 'DOCX') {
     buffer = await generateWordBuffer({
       snapshotData: snapshot.snapshotData,
-      orientation: template?.orientation || (snapshot.snapshotData.resourceType === 'PROPERTY' ? 'landscape' : 'portrait'),
+      templateCode: snapshot.templateCode,
+      orientation: resolvedOrientation,
       language: snapshot.language,
       reportNumber: snapshot.reportNumber,
       generatedAt: snapshot.generatedAt,
