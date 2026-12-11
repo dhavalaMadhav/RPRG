@@ -1,0 +1,346 @@
+import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  PieChart,
+  Pie,
+  Cell,
+} from 'recharts';
+import {
+  Plus,
+  Building2,
+  FileText,
+  AlertCircle,
+  Clock,
+  ArrowUpRight,
+} from 'lucide-react';
+import { dashboardApi } from '../../services/masters.api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { PERMISSIONS } from '../../constants/index.js';
+import { PageHeader } from '../../components/shared/PageHeader.jsx';
+import { PermissionGuard } from '../../components/shared/PageHeader.jsx';
+import { Button } from '../../components/ui/Button.jsx';
+import { LoadingSkeleton, ErrorState } from '../../components/ui/FeedbackStates.jsx';
+import { formatDate, formatINR } from '../../utils/format.js';
+
+const CHART_COLORS = ['#0071E3', '#257A46', '#946200', '#626268', '#C93434'];
+
+export function DashboardPage() {
+  const { user } = useAuth();
+
+  const {
+    data: summary,
+    isLoading: sumLoading,
+    error: sumError,
+    refetch,
+  } = useQuery({
+    queryKey: ['dashboard-summary'],
+    queryFn: dashboardApi.summary,
+  });
+
+  const { data: trends } = useQuery({
+    queryKey: ['dashboard-trends'],
+    queryFn: dashboardApi.trends,
+  });
+
+  const { data: attention = [] } = useQuery({
+    queryKey: ['dashboard-attention'],
+    queryFn: dashboardApi.attention,
+  });
+
+  const { data: activity = [] } = useQuery({
+    queryKey: ['dashboard-activity'],
+    queryFn: dashboardApi.activity,
+  });
+
+  if (sumLoading) return <LoadingSkeleton rows={8} />;
+  if (sumError) {
+    return <ErrorState message="Failed to load workspace dashboard." onRetry={refetch} />;
+  }
+
+  const m = summary?.metrics || {};
+  const kpis = [
+    {
+      label: 'Total Loan Proposals',
+      value: m.totalProposals ?? 0,
+      note: 'Active non-archived proposals',
+    },
+    {
+      label: 'Registered Properties',
+      value: m.registeredProperties ?? 0,
+      note: 'Distinct master property records',
+    },
+    {
+      label: 'Active Proposals',
+      value: m.activeProposals ?? 0,
+      note: 'Open information records',
+    },
+    {
+      label: 'Pending Documents',
+      value: m.pendingDocuments ?? 0,
+      note: 'Proposals awaiting checklist items',
+    },
+    {
+      label: 'Total Requested Loan Amount',
+      value: formatINR(m.totalRequestedLoanAmount || '0', { compact: true }),
+      sub: formatINR(m.totalRequestedLoanAmount || '0'),
+      note: 'Sum of requested amounts (not sanctioned)',
+    },
+    {
+      label: 'Recently Updated (7d)',
+      value: m.recentlyUpdatedRecords ?? 0,
+      note: 'Proposals & properties updated',
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={`Welcome, ${user?.fullName || 'Employee'}`}
+        subtitle={`${formatDate(new Date())} · RPRG Law Firm — Asset-Backed Transaction Finance Management System`}
+        actions={
+          <>
+            <PermissionGuard permission={PERMISSIONS.PROPERTIES_CREATE}>
+              <Link to="/properties/new">
+                <Button variant="secondary">
+                  <Building2 className="w-4 h-4" />
+                  Register Property
+                </Button>
+              </Link>
+            </PermissionGuard>
+            <PermissionGuard permission={PERMISSIONS.PROPOSALS_CREATE}>
+              <Link to="/proposals/new">
+                <Button>
+                  <Plus className="w-4 h-4" />
+                  Create Loan Proposal
+                </Button>
+              </Link>
+            </PermissionGuard>
+          </>
+        }
+      />
+
+      {/* Key Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        {kpis.map((k) => (
+          <div key={k.label} className="bg-surface border border-line rounded-xl p-5">
+            <p className="text-xs font-medium text-ink-secondary">{k.label}</p>
+            <p className="text-[28px] font-semibold tracking-tight text-ink-primary mt-1 tabular-nums">
+              {k.value}
+            </p>
+            {k.sub && <p className="text-xs text-ink-secondary tabular-nums">{k.sub}</p>}
+            <p className="text-xs text-ink-muted mt-1">{k.note}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Visualizations */}
+      {trends && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="bg-surface border border-line rounded-xl p-5">
+            <h2 className="text-base font-semibold text-ink-primary mb-1">
+              Monthly Proposal Registrations
+            </h2>
+            <p className="text-xs text-ink-muted mb-4">Count of proposals created per month</p>
+            <div className="h-64">
+              {trends.monthlyProposals?.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={trends.monthlyProposals}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                    <Tooltip />
+                    <Bar dataKey="count" name="Proposals" fill="var(--accent)" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-full flex items-center justify-center text-xs text-ink-muted">
+                  No proposal registrations in recent months
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="bg-surface border border-line rounded-xl p-5">
+            <h2 className="text-base font-semibold text-ink-primary mb-1">
+              Proposal Status Distribution
+            </h2>
+            <p className="text-xs text-ink-muted mb-4">Internal tracking statuses across active records</p>
+            <div className="h-64">
+              {trends.statusDistribution?.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={trends.statusDistribution}
+                      dataKey="count"
+                      nameKey="status"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={85}
+                      label={(entry) => `${entry.status} (${entry.count})`}
+                    >
+                      {trends.statusDistribution.map((_, idx) => (
+                        <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-full flex items-center justify-center text-xs text-ink-muted">
+                  No status data available
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Recent Tables */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div className="bg-surface border border-line rounded-xl p-5">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-base font-semibold text-ink-primary flex items-center gap-2">
+              <FileText className="w-4 h-4 text-accent" />
+              Recent Loan Proposals
+            </h2>
+            <Link to="/proposals" className="text-xs text-accent hover:underline inline-flex items-center gap-1">
+              View all <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          {summary?.recentProposals?.length === 0 ? (
+            <p className="text-xs text-ink-muted py-6 text-center">No loan proposals recorded yet.</p>
+          ) : (
+            <div className="divide-y divide-line">
+              {summary.recentProposals.map((p) => (
+                <Link
+                  key={p.id}
+                  to={`/proposals/${p.id}`}
+                  className="py-2.5 flex items-center justify-between gap-3 hover:bg-surface-secondary px-2 rounded-lg transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-ink-primary truncate">
+                      {p.proposalNumber} · {p.borrowerName}
+                    </p>
+                    <p className="text-xs text-ink-secondary">
+                      {p.loanTypeLabel} · {p.status}
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-sm font-medium tabular-nums text-ink-primary">
+                      {formatINR(p.requestedLoanAmount, { compact: true })}
+                    </p>
+                    <p className="text-[11px] text-ink-muted tabular-nums">{formatDate(p.updatedAt)}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-surface border border-line rounded-xl p-5">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-base font-semibold text-ink-primary flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-accent" />
+              Recent Properties
+            </h2>
+            <Link to="/properties" className="text-xs text-accent hover:underline inline-flex items-center gap-1">
+              View all <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          {summary?.recentProperties?.length === 0 ? (
+            <p className="text-xs text-ink-muted py-6 text-center">No properties registered yet.</p>
+          ) : (
+            <div className="divide-y divide-line">
+              {summary.recentProperties.map((pr) => (
+                <Link
+                  key={pr.id}
+                  to={`/properties/${pr.id}`}
+                  className="py-2.5 flex items-center justify-between gap-3 hover:bg-surface-secondary px-2 rounded-lg transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-ink-primary truncate">
+                      {pr.propertyNumber} · {pr.ownerNames}
+                    </p>
+                    <p className="text-xs text-ink-secondary truncate">
+                      {pr.location} · {pr.extent}
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-sm font-medium tabular-nums text-ink-primary">
+                      {formatINR(pr.marketValue, { compact: true })}
+                    </p>
+                    <p className="text-[11px] text-ink-muted tabular-nums">{formatDate(pr.updatedAt)}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Attention Required & Recent Activity */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div className="bg-surface border border-line rounded-xl p-5">
+          <h2 className="text-base font-semibold text-ink-primary flex items-center gap-2 mb-3">
+            <AlertCircle className="w-4 h-4 text-warning" />
+            Attention Required
+          </h2>
+          {attention.length === 0 ? (
+            <p className="text-xs text-ink-muted py-6 text-center">No pending items requiring attention.</p>
+          ) : (
+            <div className="divide-y divide-line">
+              {attention.map((item, idx) => (
+                <Link
+                  key={idx}
+                  to={item.route}
+                  className="py-2.5 flex items-center justify-between gap-3 hover:bg-surface-secondary px-2 rounded-lg"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-ink-primary truncate">
+                      {item.reference} — {item.title}
+                    </p>
+                    <p className="text-xs text-ink-secondary">{item.reason}</p>
+                  </div>
+                  <span className="text-xs text-accent shrink-0">Review</span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-surface border border-line rounded-xl p-5">
+          <h2 className="text-base font-semibold text-ink-primary flex items-center gap-2 mb-3">
+            <Clock className="w-4 h-4 text-ink-secondary" />
+            Recent Activity
+          </h2>
+          {activity.length === 0 ? (
+            <p className="text-xs text-ink-muted py-6 text-center">No recent activity.</p>
+          ) : (
+            <div className="divide-y divide-line max-h-72 overflow-y-auto">
+              {activity.map((a) => (
+                <div key={a.id} className="py-2.5 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-ink-primary">
+                      {a.actorName} · <span className="text-ink-secondary">{a.action}</span>
+                    </p>
+                    <p className="text-xs text-ink-secondary truncate">{a.description}</p>
+                  </div>
+                  <span className="text-[11px] text-ink-muted shrink-0 tabular-nums">
+                    {formatDate(a.timestamp, { includeTime: true })}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

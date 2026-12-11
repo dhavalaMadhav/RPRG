@@ -1,0 +1,38 @@
+# Environment files
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Build outputs
+dist/
+frontend/dist/
+backend/dist/
+
+# Protected local uploads & scratch
+backend/private-uploads/
+private-uploads/
+*.log
+logs/
+
+# Test & coverage artifacts
+coverage/
+playwright-report/
+test-results/
+.playwright-mcp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

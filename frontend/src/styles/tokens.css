@@ -1,0 +1,69 @@
+:root {
+  --background: #F5F5F7;
+  --surface: #FFFFFF;
+  --surface-secondary: #FAFAFA;
+  --text-primary: #1D1D1F;
+  --text-secondary: #626268;
+  --text-muted: #737379;
+  --border: #E5E5E7;
+  --border-strong: #D2D2D7;
+  --accent: #0071E3;
+  --accent-hover: #005BB5;
+  --success: #257A46;
+  --warning: #946200;
+  --danger: #C93434;
+}
+
+.dark {
+  --background: #111113;
+  --surface: #1C1C1E;
+  --surface-secondary: #242426;
+  --text-primary: #F5F5F7;
+  --text-secondary: #B0B0B5;
+  --text-muted: #94949B;
+  --border: #353538;
+  --border-strong: #4A4A50;
+  --accent: #2997FF;
+  --accent-hover: #52ACFF;
+  --success: #34C759;
+  --warning: #FFD60A;
+  --danger: #FF453A;
+}
+
+@layer base {
+  html, body {
+    background-color: var(--background);
+    color: var(--text-primary);
+    font-family: 'Inter', 'Noto Sans Telugu', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+}

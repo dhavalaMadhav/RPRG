@@ -1,0 +1,25 @@
+{
+  "name": "rprg-portal-atfms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RPRG Portal — ATFMS (Asset-Backed Transaction Finance Management System) for RPRG Law Firm, Hyderabad, by Halftone Systems (HTS)",
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "dev": "concurrently -n API,WORKER,WEB -c blue,magenta,green \"npm --prefix backend run dev\" \"npm --prefix backend run worker\" \"npm --prefix frontend run dev\"",
+    "dev:api": "npm --prefix backend run dev",
+    "dev:worker": "npm --prefix backend run worker",
+    "dev:web": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "test:backend": "npm --prefix backend test",
+    "test:frontend": "npm --prefix frontend test",
+    "test:e2e": "npx --prefix frontend playwright test -c tests/e2e/playwright.config.js",
+    "bootstrap:admin": "npm --prefix backend run bootstrap:admin",
+    "seed:dev": "npm --prefix backend run seed:dev",
+    "create:indexes": "npm --prefix backend run create:indexes"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
