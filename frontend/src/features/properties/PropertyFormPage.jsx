@@ -350,8 +350,8 @@ export function PropertyFormPage() {
               onClick={() => setActiveSection(s.id)}
               className={`block px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                 activeSection === s.id
-                  ? 'bg-accent/10 text-accent'
-                  : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-secondary'
+                  ? 'bg-accent/10 text-accent dark:bg-surface-selected dark:text-ink-primary'
+                  : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
               }`}
             >
               {s.label}
@@ -817,7 +817,7 @@ export function PropertyFormPage() {
         description={conflictInfo?.message}
       >
         <div className="space-y-4">
-          <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-warning/40 text-xs text-warning flex items-start gap-2">
+          <div className="p-3 rounded-xl bg-warning-bg border border-warning/40 text-xs text-warning flex items-start gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <p>
               Server version is now <strong>v{conflictInfo?.currentVersion}</strong> while you were

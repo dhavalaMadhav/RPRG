@@ -24,7 +24,7 @@ export function DuplicateDetectionDialog({
       maxWidth="max-w-3xl"
     >
       <div className="space-y-4">
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 dark:bg-amber-950/30 dark:border-amber-800 text-xs text-warning">
+        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-warning-bg border border-warning/30 text-xs text-warning">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <p>
             The system never merges or selects a duplicate automatically. Please verify the owner,

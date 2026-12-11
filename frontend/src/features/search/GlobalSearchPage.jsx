@@ -94,7 +94,7 @@ export function GlobalSearchPage() {
         breadcrumbs={[{ label: 'Overview', to: '/dashboard' }, { label: 'Global Search' }]}
       />
 
-      <form onSubmit={handleSearchSubmit} className="bg-surface border border-line rounded-xl p-5 space-y-4">
+      <form onSubmit={handleSearchSubmit} className="bg-surface border border-line rounded-[8px] p-5 space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="flex-1">
             <Input
@@ -168,7 +168,7 @@ export function GlobalSearchPage() {
       </form>
 
       <PermissionGuard permission={PERMISSIONS.KYC_SEARCH_PAN}>
-        <form onSubmit={handlePanSearch} className="bg-surface border border-line rounded-xl p-5 space-y-3">
+        <form onSubmit={handlePanSearch} className="bg-surface border border-line rounded-[8px] p-5 space-y-3">
           <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
             <ShieldCheck className="w-4 h-4 text-accent" />
             Authorized Exact PAN Search (HMAC Blind Index)
@@ -210,22 +210,22 @@ export function GlobalSearchPage() {
       ) : data ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {hasPermission(PERMISSIONS.PROPOSALS_READ) && (
-            <div className="bg-surface border border-line rounded-xl p-5 space-y-3">
-              <h2 className="text-base font-semibold">
+            <div className="bg-surface border border-line rounded-[8px] p-5 space-y-3">
+              <h2 className="text-[16px] font-medium">
                 Loan Proposals ({data.proposals?.length || 0})
               </h2>
               {data.proposals?.length === 0 ? (
                 <p className="text-xs text-ink-muted">No matching loan proposals.</p>
               ) : (
-                <div className="divide-y divide-line">
+                <div className="divide-y divide-divider">
                   {data.proposals.map((p) => (
                     <Link
                       key={p.id}
                       to={`/proposals/${p.id}`}
-                      className="py-3 block hover:bg-surface-secondary px-2 rounded-lg"
+                      className="py-3 block hover:bg-surface-hover px-2 rounded-[6px] transition-colors"
                     >
                       <div className="flex justify-between">
-                        <span className="text-sm font-semibold text-accent">{p.proposalNumber}</span>
+                        <span className="text-sm font-medium text-ink-primary">{p.proposalNumber}</span>
                         <span className="text-sm font-medium tabular-nums">
                           {formatINR(p.requestedLoanAmount)}
                         </span>
@@ -241,8 +241,8 @@ export function GlobalSearchPage() {
           )}
 
           {hasPermission(PERMISSIONS.PROPERTIES_READ) && (
-            <div className="bg-surface border border-line rounded-xl p-5 space-y-3">
-              <h2 className="text-base font-semibold">
+            <div className="bg-surface border border-line rounded-[8px] p-5 space-y-3">
+              <h2 className="text-[16px] font-medium">
                 Properties ({data.properties?.length || 0})
               </h2>
               {data.properties?.length === 0 ? (

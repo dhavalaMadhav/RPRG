@@ -234,7 +234,7 @@ export function PropertyDetailPage() {
               onClick={() => setActiveTab(tab)}
               className={`px-3.5 py-2.5 text-xs font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === tab
-                  ? 'border-accent text-accent'
+                  ? 'border-accent text-accent dark:border-primary-btn dark:text-ink-primary'
                   : 'border-transparent text-ink-secondary hover:text-ink-primary'
               }`}
             >

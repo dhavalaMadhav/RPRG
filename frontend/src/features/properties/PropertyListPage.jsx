@@ -160,7 +160,7 @@ export function PropertyListPage() {
       cell: ({ row }) => (
         <Link
           to={`/properties/${row.original.id}`}
-          className="font-semibold text-accent hover:underline whitespace-nowrap tabular-nums"
+          className="font-medium text-ink-primary hover:text-accent hover:underline whitespace-nowrap tabular-nums"
           onClick={(e) => e.stopPropagation()}
         >
           {row.original.propertyNumber}
@@ -172,7 +172,7 @@ export function PropertyListPage() {
       header: 'Property Description',
       cell: ({ row }) => (
         <div className="max-w-[220px]">
-          <p className="truncate font-medium">{row.original.description || '—'}</p>
+          <p className="truncate">{row.original.description || '—'}</p>
           {row.original.recordStatus === 'DRAFT' && <StatusBadge status="DRAFT" />}
         </div>
       ),
@@ -223,7 +223,7 @@ export function PropertyListPage() {
       header: 'Recorded Market Value',
       meta: { sortKey: 'valuations.marketValue.amount' },
       cell: ({ row }) => (
-        <span className="tabular-nums font-medium whitespace-nowrap">
+        <span className="tabular-nums whitespace-nowrap">
           {formatINR(row.original.valuations?.marketValue?.amount)}
         </span>
       ),
@@ -240,7 +240,7 @@ export function PropertyListPage() {
       header: 'Last Updated',
       meta: { sortKey: 'updatedAt' },
       cell: ({ row }) => (
-        <span className="text-xs text-ink-secondary tabular-nums whitespace-nowrap">
+        <span className="text-[12px] text-ink-muted tabular-nums whitespace-nowrap">
           {formatDate(row.original.updatedAt)}
         </span>
       ),
@@ -278,9 +278,10 @@ export function PropertyListPage() {
           <PermissionGuard permission={PERMISSIONS.PROPERTIES_ARCHIVE}>
             <IconButton
               label="Archive Property"
+              className="hover:text-danger"
               onClick={() => setArchiveTarget(row.original)}
             >
-              <Archive className="w-4 h-4 text-danger" />
+              <Archive className="w-4 h-4" />
             </IconButton>
           </PermissionGuard>
         </div>
@@ -321,8 +322,8 @@ export function PropertyListPage() {
       />
 
       {/* Search & Toolbar */}
-      <div className="bg-surface border border-line rounded-xl p-4 space-y-4">
-        <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div className="space-y-3">
+        <div className="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
           <div className="flex-1 max-w-md">
             <Input
               value={filters.search}
@@ -337,19 +338,19 @@ export function PropertyListPage() {
               size="sm"
               onClick={() => setShowFilters((v) => !v)}
             >
-              <Filter className="w-4 h-4" />
+              <Filter className="w-3.5 h-3.5" />
               {showFilters ? 'Hide Filters' : 'Advanced Filters'}
             </Button>
             <Button variant="ghost" size="sm" onClick={resetFilters}>
               <RotateCcw className="w-3.5 h-3.5" />
               Clear
             </Button>
-            <div className="flex border border-line rounded-lg overflow-hidden">
+            <div className="flex border border-line rounded-[6px] overflow-hidden">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
                 aria-label="Table view"
-                className={`p-2 ${viewMode === 'table' ? 'bg-accent text-white' : 'bg-surface text-ink-secondary'}`}
+                className={`p-1.5 transition-colors duration-[150ms] ${viewMode === 'table' ? 'bg-primary-btn text-primary-btn-text' : 'bg-surface text-ink-secondary hover:bg-surface-hover'}`}
               >
                 <TableIcon className="w-4 h-4" />
               </button>
@@ -357,7 +358,7 @@ export function PropertyListPage() {
                 type="button"
                 onClick={() => setViewMode('cards')}
                 aria-label="Gallery view"
-                className={`p-2 ${viewMode === 'cards' ? 'bg-accent text-white' : 'bg-surface text-ink-secondary'}`}
+                className={`p-1.5 transition-colors duration-[150ms] ${viewMode === 'cards' ? 'bg-primary-btn text-primary-btn-text' : 'bg-surface text-ink-secondary hover:bg-surface-hover'}`}
               >
                 <LayoutGrid className="w-4 h-4" />
               </button>
@@ -366,7 +367,7 @@ export function PropertyListPage() {
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-line">
+          <div className="bg-surface border border-line rounded-[8px] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <Input
               label="Owner Name"
               value={filters.ownerName}

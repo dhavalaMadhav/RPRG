@@ -14,7 +14,7 @@ import { DataTable } from '../../components/ui/DataTable.jsx';
 import { Pagination } from '../../components/ui/Pagination.jsx';
 import { Drawer } from '../../components/ui/Dialog.jsx';
 import { EmptyState, LoadingSkeleton, ErrorState } from '../../components/ui/FeedbackStates.jsx';
-import { formatDate } from '../../utils/format.js';
+import { formatDate, formatRole } from '../../utils/format.js';
 
 export function AuditLogsPage() {
   const toast = useToast();
@@ -61,18 +61,26 @@ export function AuditLogsPage() {
       accessorKey: 'timestamp',
       header: 'Timestamp',
       cell: ({ row }) => (
-        <span className="text-xs text-ink-secondary tabular-nums whitespace-nowrap">
+        <span className="text-[12px] text-ink-muted tabular-nums whitespace-nowrap">
           {formatDate(row.original.timestamp, { includeTime: true })}
         </span>
       ),
     },
     { accessorKey: 'actorName', header: 'Employee', cell: ({ row }) => row.original.actorName || 'System' },
-    { accessorKey: 'actorRole', header: 'Role' },
+    {
+      accessorKey: 'actorRole',
+      header: 'Role',
+      cell: ({ row }) => (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-hover dark:bg-white/[0.06] text-[12px] font-normal text-ink-secondary whitespace-nowrap">
+          {formatRole(row.original.actorRole)}
+        </span>
+      ),
+    },
     {
       accessorKey: 'action',
       header: 'Action',
       cell: ({ row }) => (
-        <span className="px-2 py-0.5 rounded bg-surface-secondary border border-line text-xs font-medium">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-hover dark:bg-white/[0.06] text-[12px] font-normal text-ink-secondary">
           {row.original.action}
         </span>
       ),
@@ -122,7 +130,7 @@ export function AuditLogsPage() {
         }
       />
 
-      <div className="bg-surface border border-line rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
         <Input
           placeholder="Search description, record ID, employee..."
           value={filters.search}
@@ -217,7 +225,7 @@ export function AuditLogsPage() {
               </div>
               <div>
                 <span className="text-ink-muted block">Actor</span>
-                <strong>{selectedLog.actorName} ({selectedLog.actorRole})</strong>
+                <strong>{selectedLog.actorName} ({formatRole(selectedLog.actorRole)})</strong>
               </div>
               <div>
                 <span className="text-ink-muted block">IP Address</span>

@@ -12,12 +12,12 @@ export function AuthBackdropLayout({
 }) {
   return (
     <div
-      className="h-[100dvh] overflow-y-auto bg-canvas bg-cover bg-center bg-no-repeat relative flex flex-col justify-between px-5 py-4 sm:px-8 sm:py-5"
+      className="auth-light-scope h-[100dvh] overflow-y-auto bg-canvas bg-cover bg-center bg-no-repeat relative flex flex-col justify-between px-5 py-4 sm:px-8 sm:py-5"
       style={{ backgroundImage: `url(${loginBgImage})` }}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-white/10 dark:bg-black/55"
+        className="pointer-events-none fixed inset-0 bg-black/20"
       />
 
       <div className={`relative z-10 w-full ${maxWidthClass} mx-auto shrink-0`}>
@@ -33,7 +33,7 @@ export function AuthBackdropLayout({
       </div>
 
       <div
-        className={`relative z-10 w-full ${maxWidthClass} mx-auto bg-white/65 dark:bg-[#18181B]/65 backdrop-blur-md border border-white/60 dark:border-white/15 shadow-[0_24px_60px_-15px_rgba(24,24,27,0.24),0_4px_18px_-4px_rgba(24,24,27,0.08)] rounded-[22px] p-6 sm:p-7 space-y-4 my-3 shrink-0`}
+        className={`relative z-10 w-full ${maxWidthClass} mx-auto bg-white/65 backdrop-blur-md border border-white/60 shadow-[0_24px_60px_-15px_rgba(24,24,27,0.24),0_4px_18px_-4px_rgba(24,24,27,0.08)] rounded-[22px] p-6 sm:p-7 space-y-4 my-3 shrink-0`}
       >
         {children}
       </div>

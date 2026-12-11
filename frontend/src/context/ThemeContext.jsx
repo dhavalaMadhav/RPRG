@@ -4,16 +4,18 @@ const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('rprg_theme') || 'light';
+    localStorage.removeItem('rprg_theme');
+    return sessionStorage.getItem('rprg_theme') || 'light';
   });
 
   useEffect(() => {
-    localStorage.setItem('rprg_theme', theme);
+    sessionStorage.setItem('rprg_theme', theme);
     const root = document.documentElement;
     const applyDark =
       theme === 'dark' ||
       (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     root.classList.toggle('dark', applyDark);
+    root.setAttribute('data-theme', applyDark ? 'dark' : 'light');
   }, [theme]);
 
   return (

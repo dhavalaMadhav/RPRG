@@ -103,10 +103,10 @@ export function ITRMatrix({ records = [], onChange, readOnly = false }) {
         )}
       </div>
 
-      <div className="overflow-x-auto border border-line rounded-xl bg-surface">
+      <div className="overflow-x-auto border border-line rounded-[8px] bg-surface">
         <table className="w-full text-left border-collapse min-w-[700px]">
           <thead>
-            <tr className="border-b border-line bg-surface-secondary text-xs font-semibold text-ink-secondary">
+            <tr className="border-b border-divider text-[12px] font-medium text-ink-muted">
               <th className="p-3">Party</th>
               {years.map((y) => (
                 <th key={y} className="p-3">
@@ -127,7 +127,7 @@ export function ITRMatrix({ records = [], onChange, readOnly = false }) {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-line text-sm">
+          <tbody className="divide-y divide-divider text-[14px]">
             {parties.map((p) => (
               <tr key={`${p.partyRole}::${p.partyLabel}`}>
                 <td className="p-3 font-medium text-ink-primary align-top">

@@ -27,10 +27,10 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+    <div className="auth-light-scope min-h-screen bg-canvas flex items-center justify-center p-6">
       <div className="w-full max-w-md bg-surface border border-line rounded-[12px] p-8 space-y-5">
         <div className="pb-3 border-b border-divider">
-          <BrandLogo layout="horizontal" alt="RPRG Law Firm" className="h-9 w-auto" />
+          <BrandLogo layout="horizontal" forceTheme="light" alt="RPRG Law Firm" className="h-9 w-auto" />
           <h1 className="text-[26px] font-normal tracking-[-0.7px] text-ink-primary mt-2">
             Password Recovery
           </h1>
@@ -97,10 +97,10 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+    <div className="auth-light-scope min-h-screen bg-canvas flex items-center justify-center p-6">
       <div className="w-full max-w-md bg-surface border border-line rounded-[12px] p-8 space-y-5">
         <div className="pb-3 border-b border-divider">
-          <BrandLogo layout="horizontal" alt="RPRG Law Firm" className="h-9 w-auto" />
+          <BrandLogo layout="horizontal" forceTheme="light" alt="RPRG Law Firm" className="h-9 w-auto" />
           <h1 className="text-[26px] font-normal tracking-[-0.7px] text-ink-primary mt-2">
             Set New Password
           </h1>

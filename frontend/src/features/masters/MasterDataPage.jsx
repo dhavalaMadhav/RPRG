@@ -144,10 +144,10 @@ export function MasterDataPage() {
               key={c.key}
               type="button"
               onClick={() => setCategory(c.key)}
-              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-[150ms] ${
                 category === c.key
-                  ? 'bg-accent/10 text-accent'
-                  : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-secondary'
+                  ? 'bg-accent/10 text-accent dark:bg-surface-selected dark:text-ink-primary'
+                  : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
               }`}
             >
               {c.label}
@@ -156,44 +156,42 @@ export function MasterDataPage() {
         </div>
 
         <div className="lg:col-span-3 space-y-4">
-          <div className="bg-surface border border-line rounded-xl p-4">
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search items..."
-            />
-          </div>
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search items..."
+          />
 
-          <div className="bg-surface border border-line rounded-xl overflow-x-auto">
+          <div className="bg-surface border border-line rounded-[8px] overflow-x-auto">
             {category === 'LOCATIONS' ? (
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-line bg-surface-secondary text-xs font-semibold text-ink-secondary">
-                    <th className="p-3">Level</th>
-                    <th className="p-3">Name</th>
-                    <th className="p-3">Status</th>
-                    <th className="p-3 text-right">Actions</th>
+                  <tr className="border-b border-divider text-[12px] font-medium text-ink-muted">
+                    <th className="px-4 py-3">Level</th>
+                    <th className="px-4 py-3">Name</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line text-sm">
+                <tbody className="divide-y divide-divider text-[14px]">
                   {filteredLocations.map((loc) => (
-                    <tr key={loc._id}>
-                      <td className="p-3 text-xs font-semibold text-ink-secondary">{loc.level}</td>
-                      <td className="p-3 font-medium">
+                    <tr key={loc._id} className="hover:bg-surface-hover/50 transition-colors">
+                      <td className="px-4 py-3 text-xs font-medium text-ink-secondary">{loc.level}</td>
+                      <td className="px-4 py-3">
                         {loc.name}
                         {loc.isSampleDataset && (
-                          <span className="ml-2 text-[12px] px-1.5 py-0.5 rounded-[4px] bg-surface-secondary border border-line text-ink-muted">
+                          <span className="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-surface-hover dark:bg-white/[0.06] text-ink-muted">
                             Sample Dataset
                           </span>
                         )}
                       </td>
-                      <td className="p-3">
+                      <td className="px-4 py-3">
                         <StatusBadge
                           status={loc.isActive ? 'YES' : 'NO'}
                           labelOverride={loc.isActive ? 'Active' : 'Inactive'}
                         />
                       </td>
-                      <td className="p-3 text-right">
+                      <td className="px-4 py-3 text-right">
                         {canManage && (
                           <Button
                             size="sm"
@@ -212,27 +210,27 @@ export function MasterDataPage() {
             ) : (
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-line bg-surface-secondary text-xs font-semibold text-ink-secondary">
-                    <th className="p-3">Code</th>
-                    <th className="p-3">Label</th>
-                    <th className="p-3">Order</th>
-                    <th className="p-3">Status</th>
-                    <th className="p-3 text-right">Actions</th>
+                  <tr className="border-b border-divider text-[12px] font-medium text-ink-muted">
+                    <th className="px-4 py-3">Code</th>
+                    <th className="px-4 py-3">Label</th>
+                    <th className="px-4 py-3">Order</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line text-sm">
+                <tbody className="divide-y divide-divider text-[14px]">
                   {masterItems.map((m) => (
-                    <tr key={m._id}>
-                      <td className="p-3 font-mono text-xs">{m.code}</td>
-                      <td className="p-3 font-medium">{m.label}</td>
-                      <td className="p-3 tabular-nums">{m.sortOrder}</td>
-                      <td className="p-3">
+                    <tr key={m._id} className="hover:bg-surface-hover/50 transition-colors">
+                      <td className="px-4 py-3 font-mono text-xs text-ink-secondary">{m.code}</td>
+                      <td className="px-4 py-3">{m.label}</td>
+                      <td className="px-4 py-3 tabular-nums text-ink-secondary">{m.sortOrder}</td>
+                      <td className="px-4 py-3">
                         <StatusBadge
                           status={m.isActive ? 'YES' : 'NO'}
                           labelOverride={m.isActive ? 'Active' : 'Inactive'}
                         />
                       </td>
-                      <td className="p-3 text-right">
+                      <td className="px-4 py-3 text-right">
                         {canManage && (
                           <Button
                             size="sm"

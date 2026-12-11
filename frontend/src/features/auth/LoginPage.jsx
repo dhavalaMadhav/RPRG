@@ -49,7 +49,7 @@ export function LoginPage() {
     <AuthBackdropLayout backTo="/" backLabel="Back to RPRG Portal">
       <div className="space-y-1.5 pb-3 border-b border-divider">
         <div className="flex items-center justify-between">
-          <BrandLogo layout="horizontal" alt="RPRG Law Firm" className="h-9 w-auto" />
+          <BrandLogo layout="horizontal" forceTheme="light" alt="RPRG Law Firm" className="h-9 w-auto" />
           <span className="text-[12px] text-ink-muted">ATFMS</span>
         </div>
         <h1 className="text-[26px] font-normal tracking-[-0.7px] text-ink-primary leading-[1.2] pt-1">
@@ -108,7 +108,7 @@ export function LoginPage() {
               type="checkbox"
               checked={rememberEmail}
               onChange={(e) => setRememberEmail(e.target.checked)}
-              className="rounded border-line-strong"
+              className="rounded border-line-strong accent-accent"
             />
             Remember email
           </label>

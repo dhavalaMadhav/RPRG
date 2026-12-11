@@ -11,7 +11,7 @@ export const Input = forwardRef(function Input(
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={id} className="block text-[14px] font-bold text-ink-primary mb-2 leading-[1.4]">
+        <label htmlFor={id} className="block text-[13px] font-medium text-ink-secondary mb-1.5 leading-[1.4]">
           {label}
           {required && <span className="text-danger ml-0.5">*</span>}
         </label>
@@ -20,9 +20,9 @@ export const Input = forwardRef(function Input(
         ref={ref}
         id={id}
         className={clsx(
-          'w-full h-[44px] px-3.5 rounded-[6px] bg-surface border text-[15px] text-ink-primary placeholder:text-ink-muted transition-colors duration-[180ms] ease-swiss-out',
-          error ? 'border-danger focus:border-danger' : 'border-line-strong focus:border-accent',
-          'disabled:bg-surface-secondary disabled:text-ink-disabled',
+          'w-full h-10 px-3 rounded-[6px] bg-input-bg border text-[14px] text-ink-primary placeholder:text-input-placeholder transition-colors duration-[160ms] ease-swiss-out focus:outline-none',
+          error ? 'border-danger focus:border-danger' : 'border-input-border focus:border-line-strong dark:focus:border-[#404040]',
+          'disabled:bg-surface-secondary disabled:text-ink-disabled disabled:border-line',
           className
         )}
         {...props}
@@ -43,7 +43,7 @@ export const Textarea = forwardRef(function Textarea(
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={id} className="block text-[14px] font-bold text-ink-primary mb-2 leading-[1.4]">
+        <label htmlFor={id} className="block text-[13px] font-medium text-ink-secondary mb-1.5 leading-[1.4]">
           {label}
           {required && <span className="text-danger ml-0.5">*</span>}
         </label>
@@ -53,8 +53,9 @@ export const Textarea = forwardRef(function Textarea(
         id={id}
         rows={rows}
         className={clsx(
-          'w-full px-3.5 py-2.5 rounded-[6px] bg-surface border text-[15px] text-ink-primary placeholder:text-ink-muted transition-colors duration-[180ms] ease-swiss-out',
-          error ? 'border-danger focus:border-danger' : 'border-line-strong focus:border-accent',
+          'w-full px-3 py-2.5 rounded-[6px] bg-input-bg border text-[14px] text-ink-primary placeholder:text-input-placeholder transition-colors duration-[160ms] ease-swiss-out focus:outline-none',
+          error ? 'border-danger focus:border-danger' : 'border-input-border focus:border-line-strong dark:focus:border-[#404040]',
+          'disabled:bg-surface-secondary disabled:text-ink-disabled disabled:border-line',
           className
         )}
         {...props}
@@ -75,7 +76,7 @@ export const Select = forwardRef(function Select(
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={id} className="block text-[14px] font-bold text-ink-primary mb-2 leading-[1.4]">
+        <label htmlFor={id} className="block text-[13px] font-medium text-ink-secondary mb-1.5 leading-[1.4]">
           {label}
           {required && <span className="text-danger ml-0.5">*</span>}
         </label>
@@ -84,9 +85,9 @@ export const Select = forwardRef(function Select(
         ref={ref}
         id={id}
         className={clsx(
-          'w-full h-[44px] px-3.5 rounded-[6px] bg-surface border text-[15px] text-ink-primary transition-colors duration-[180ms] ease-swiss-out',
-          error ? 'border-danger focus:border-danger' : 'border-line-strong focus:border-accent',
-          'disabled:bg-surface-secondary disabled:text-ink-disabled',
+          'w-full h-10 px-3 rounded-[6px] bg-input-bg border text-[14px] text-ink-primary transition-colors duration-[160ms] ease-swiss-out focus:outline-none',
+          error ? 'border-danger focus:border-danger' : 'border-input-border focus:border-line-strong dark:focus:border-[#404040]',
+          'disabled:bg-surface-secondary disabled:text-ink-disabled disabled:border-line',
           className
         )}
         {...props}

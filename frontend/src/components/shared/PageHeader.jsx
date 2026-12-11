@@ -34,7 +34,7 @@ export function Breadcrumbs({ items = [] }) {
 
 export function PageHeader({ title, subtitle = '', breadcrumbs = [], actions = null }) {
   return (
-    <div className="mb-6 pb-5 border-b border-divider">
+    <div className="mb-6 pb-4 border-b border-divider">
       {breadcrumbs.length > 0 && (
         <div className="mb-2">
           <Breadcrumbs items={breadcrumbs} />
@@ -42,12 +42,12 @@ export function PageHeader({ title, subtitle = '', breadcrumbs = [], actions = n
       )}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-[30px] sm:text-[34px] font-normal tracking-[-1.1px] text-ink-primary leading-[1.15]">
+          <h1 className="text-[28px] sm:text-[32px] font-normal tracking-[-0.9px] text-ink-primary leading-[1.15]">
             {title}
           </h1>
           {subtitle && <p className="text-[14px] text-ink-secondary mt-1.5">{subtitle}</p>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </div>
   );

@@ -4,13 +4,16 @@ import { ShieldCheck, KeyRound } from 'lucide-react';
 import { authApi } from '../../services/auth.api.js';
 import { extractApiError } from '../../services/apiClient.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useTheme } from '../../context/ThemeContext.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { BrandLogo } from '../../components/shared/BrandLogo.jsx';
 import { AuthBackdropLayout, UnderlineFloatingInput } from './AuthShell.jsx';
+import { formatRole } from '../../utils/format.js';
 
 export function MfaPage() {
   const navigate = useNavigate();
   const { isAuthenticated, mfaChallenge, setMfaChallenge, setUser } = useAuth();
+  const { setTheme } = useTheme();
 
   const [setupData, setSetupData] = useState(null);
   const [code, setCode] = useState('');
@@ -67,6 +70,7 @@ export function MfaPage() {
         setNewRecoveryCodes(res.recoveryCodes);
         setUser(verifiedUser);
       } else {
+        setTheme('light');
         setUser(verifiedUser);
         setMfaChallenge(null);
         navigate('/dashboard', { replace: true });
@@ -82,7 +86,7 @@ export function MfaPage() {
     return (
       <AuthBackdropLayout backTo={null} maxWidthClass="max-w-lg">
         <div className="pb-3 border-b border-divider">
-          <BrandLogo layout="horizontal" alt="RPRG Law Firm" className="h-9 w-auto" />
+          <BrandLogo layout="horizontal" forceTheme="light" alt="RPRG Law Firm" className="h-9 w-auto" />
           <h1 className="text-[24px] font-normal tracking-[-0.5px] text-ink-primary mt-1.5">
             Save Your MFA Recovery Codes
           </h1>
@@ -91,7 +95,7 @@ export function MfaPage() {
           Store these single-use recovery codes securely. You will need them if you lose access
           to your authenticator app. They will not be shown again.
         </p>
-        <div className="grid grid-cols-2 gap-2.5 p-4 rounded-[12px] bg-white/60 dark:bg-black/25 border border-line/70 font-mono text-[14px]">
+        <div className="grid grid-cols-2 gap-2.5 p-4 rounded-[12px] bg-white/60 border border-line/70 font-mono text-[14px]">
           {newRecoveryCodes.map((c) => (
             <div key={c} className="text-center py-1.5 bg-surface rounded-[6px] border border-line">
               {c}
@@ -102,6 +106,7 @@ export function MfaPage() {
           className="w-full !rounded-[13px]"
           size="lg"
           onClick={() => {
+            setTheme('light');
             setMfaChallenge(null);
             navigate('/dashboard', { replace: true });
           }}
@@ -116,7 +121,7 @@ export function MfaPage() {
     <AuthBackdropLayout backTo="/login" backLabel="Back to Sign In">
       <div className="space-y-1.5 pb-3 border-b border-divider">
         <div className="flex items-center justify-between">
-          <BrandLogo layout="horizontal" alt="RPRG Law Firm" className="h-9 w-auto" />
+          <BrandLogo layout="horizontal" forceTheme="light" alt="RPRG Law Firm" className="h-9 w-auto" />
           <ShieldCheck className="w-5 h-5 text-accent" strokeWidth={1.75} />
         </div>
         <h1 className="text-[25px] font-normal tracking-[-0.7px] text-ink-primary leading-[1.2] pt-1">
@@ -125,12 +130,12 @@ export function MfaPage() {
             : 'Two-Factor Verification'}
         </h1>
         <p className="text-[13px] text-ink-secondary">
-          {mfaChallenge?.user?.email} ({mfaChallenge?.user?.role})
+          {mfaChallenge?.user?.email} ({formatRole(mfaChallenge?.user?.role)})
         </p>
       </div>
 
       {setupData && (
-        <div className="p-3.5 rounded-[14px] bg-white/55 dark:bg-black/25 border border-line/70 space-y-2.5 text-center">
+        <div className="p-3.5 rounded-[14px] bg-white/55 border border-line/70 space-y-2.5 text-center">
           <p className="text-[13px] text-ink-secondary leading-[1.4]">
             Scan this QR code with Google Authenticator, Microsoft Authenticator, or Authy:
           </p>
@@ -141,7 +146,7 @@ export function MfaPage() {
           />
           <div className="text-[12px] text-ink-muted">
             Manual setup key:{' '}
-            <code className="px-2 py-0.5 rounded-[4px] bg-white/80 dark:bg-surface border border-line font-mono text-ink-primary select-all">
+            <code className="px-2 py-0.5 rounded-[4px] bg-white/80 border border-line font-mono text-ink-primary select-all">
               {setupData.manualKey}
             </code>
           </div>

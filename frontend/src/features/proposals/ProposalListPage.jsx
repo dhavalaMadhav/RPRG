@@ -112,7 +112,7 @@ export function ProposalListPage() {
       cell: ({ row }) => (
         <Link
           to={`/proposals/${row.original.id}`}
-          className="font-semibold text-accent hover:underline whitespace-nowrap tabular-nums"
+          className="font-medium text-ink-primary hover:text-accent hover:underline whitespace-nowrap tabular-nums"
           onClick={(e) => e.stopPropagation()}
         >
           {row.original.proposalNumber}
@@ -123,8 +123,8 @@ export function ProposalListPage() {
       id: 'borrower',
       header: 'Borrower Name',
       cell: ({ row }) => (
-        <div>
-          <p className="font-medium">{row.original.borrowerPartyId?.name || 'Draft'}</p>
+        <div className="flex items-center gap-2">
+          <span>{row.original.borrowerPartyId?.name || 'Draft'}</span>
           {row.original.recordStatus === 'DRAFT' && <StatusBadge status="DRAFT" />}
         </div>
       ),
@@ -146,7 +146,7 @@ export function ProposalListPage() {
       header: 'Loan Amount Required',
       meta: { sortKey: 'requestedLoanAmount' },
       cell: ({ row }) => (
-        <span className="font-medium tabular-nums whitespace-nowrap">
+        <span className="tabular-nums whitespace-nowrap">
           {formatINR(row.original.requestedLoanAmount)}
         </span>
       ),
@@ -182,7 +182,7 @@ export function ProposalListPage() {
       header: 'Proposal Status',
       meta: { sortKey: 'status' },
       cell: ({ row }) => (
-        <span className="px-2.5 py-0.5 rounded-md border border-line bg-surface-secondary text-xs font-medium whitespace-nowrap">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-hover dark:bg-white/[0.06] text-[12px] font-normal text-ink-secondary whitespace-nowrap">
           {row.original.status}
         </span>
       ),
@@ -192,7 +192,7 @@ export function ProposalListPage() {
       header: 'Date',
       meta: { sortKey: 'proposalDate' },
       cell: ({ row }) => (
-        <span className="text-xs text-ink-secondary tabular-nums whitespace-nowrap">
+        <span className="text-[12px] text-ink-muted tabular-nums whitespace-nowrap">
           {formatDate(row.original.proposalDate)}
         </span>
       ),
@@ -202,7 +202,7 @@ export function ProposalListPage() {
       header: 'Last Updated',
       meta: { sortKey: 'updatedAt' },
       cell: ({ row }) => (
-        <span className="text-xs text-ink-secondary tabular-nums whitespace-nowrap">
+        <span className="text-[12px] text-ink-muted tabular-nums whitespace-nowrap">
           {formatDate(row.original.updatedAt)}
         </span>
       ),
@@ -235,8 +235,12 @@ export function ProposalListPage() {
             </IconButton>
           </PermissionGuard>
           <PermissionGuard permission={PERMISSIONS.PROPOSALS_ARCHIVE}>
-            <IconButton label="Archive Proposal" onClick={() => setArchiveTarget(row.original)}>
-              <Archive className="w-4 h-4 text-danger" />
+            <IconButton
+              label="Archive Proposal"
+              className="hover:text-danger"
+              onClick={() => setArchiveTarget(row.original)}
+            >
+              <Archive className="w-4 h-4" />
             </IconButton>
           </PermissionGuard>
         </div>
@@ -276,8 +280,8 @@ export function ProposalListPage() {
         }
       />
 
-      <div className="bg-surface border border-line rounded-xl p-4 space-y-4">
-        <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div className="space-y-3">
+        <div className="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
           <div className="flex-1 max-w-md">
             <Input
               value={filters.search}
@@ -287,7 +291,7 @@ export function ProposalListPage() {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="secondary" size="sm" onClick={() => setShowFilters((v) => !v)}>
-              <Filter className="w-4 h-4" />
+              <Filter className="w-3.5 h-3.5" />
               {showFilters ? 'Hide Filters' : 'Filters'}
             </Button>
             <Button
@@ -318,7 +322,7 @@ export function ProposalListPage() {
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-line">
+          <div className="bg-surface border border-line rounded-[8px] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <Select
               label="Proposal Status"
               placeholder="All Statuses"

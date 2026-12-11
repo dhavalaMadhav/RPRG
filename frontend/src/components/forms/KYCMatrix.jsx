@@ -53,10 +53,10 @@ export function KYCMatrix({ records = [], onChange, readOnly = false, proposalId
         </span>
       </div>
 
-      <div className="overflow-x-auto border border-line rounded-xl bg-surface">
+      <div className="overflow-x-auto border border-line rounded-[8px] bg-surface">
         <table className="w-full text-left border-collapse min-w-[780px]">
           <thead>
-            <tr className="border-b border-line bg-surface-secondary text-xs font-semibold text-ink-secondary">
+            <tr className="border-b border-divider text-[12px] font-medium text-ink-muted">
               <th className="p-3">Party</th>
               <th className="p-3">PAN Status &amp; Applicability</th>
               <th className="p-3">PAN (Masked / Entry)</th>
@@ -65,7 +65,7 @@ export function KYCMatrix({ records = [], onChange, readOnly = false, proposalId
               <th className="p-3">Remarks</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line text-sm">
+          <tbody className="divide-y divide-divider text-[14px]">
             {records.map((row, idx) => {
               const isFirm = row.partyRole === 'FIRM_COMPANY';
               return (

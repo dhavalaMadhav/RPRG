@@ -322,7 +322,7 @@ export function MapPicker({
                   ref={searchInputRef}
                   type="text"
                   placeholder="Search village, mandal, landmark, or address..."
-                  className="w-full h-11 pl-9 pr-3 text-[15px] bg-surface border border-line-strong rounded-[6px] text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent"
+                  className="w-full h-11 pl-9 pr-3 text-[15px] bg-input-bg border border-input-border rounded-[6px] text-ink-primary placeholder:text-input-placeholder focus:outline-none focus:border-accent transition-colors duration-[180ms] ease-swiss-out"
                 />
               </div>
             </div>

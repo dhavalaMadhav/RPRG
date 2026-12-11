@@ -3,7 +3,7 @@ import { History, GitCompare } from 'lucide-react';
 import { Button } from '../ui/Button.jsx';
 import { Dialog } from '../ui/Dialog.jsx';
 import { EmptyState } from '../ui/FeedbackStates.jsx';
-import { formatDate } from '../../utils/format.js';
+import { formatDate, formatRole } from '../../utils/format.js';
 
 export function VersionComparison({ versions = [] }) {
   const [selectedVersion, setSelectedVersion] = useState(null);
@@ -15,27 +15,27 @@ export function VersionComparison({ versions = [] }) {
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto border border-line rounded-xl bg-surface">
+      <div className="overflow-x-auto border border-line rounded-[8px] bg-surface">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-line bg-surface-secondary text-xs font-semibold text-ink-secondary">
-              <th className="p-3">Version</th>
-              <th className="p-3">Modified By</th>
-              <th className="p-3">Modified Date</th>
-              <th className="p-3">Change Summary</th>
-              <th className="p-3 text-right">Actions</th>
+            <tr className="border-b border-divider text-[12px] font-medium text-ink-muted">
+              <th className="px-4 py-3">Version</th>
+              <th className="px-4 py-3">Modified By</th>
+              <th className="px-4 py-3">Modified Date</th>
+              <th className="px-4 py-3">Change Summary</th>
+              <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line text-sm">
+          <tbody className="divide-y divide-divider text-[14px]">
             {versions.map((v, idx) => (
-              <tr key={v._id || v.version}>
-                <td className="p-3 font-semibold tabular-nums">v{v.version}</td>
-                <td className="p-3 text-ink-secondary">{v.modifiedBy?.fullName || 'System'}</td>
-                <td className="p-3 text-ink-secondary tabular-nums">
+              <tr key={v._id || v.version} className="hover:bg-surface-hover/50 transition-colors duration-[150ms]">
+                <td className="px-4 py-3 font-medium tabular-nums">v{v.version}</td>
+                <td className="px-4 py-3 text-ink-secondary">{v.modifiedBy?.fullName || 'System'}</td>
+                <td className="px-4 py-3 text-[12px] text-ink-muted tabular-nums">
                   {formatDate(v.modifiedAt, { includeTime: true })}
                 </td>
-                <td className="p-3 text-ink-primary">{v.changeSummary}</td>
-                <td className="p-3 text-right space-x-2">
+                <td className="px-4 py-3 text-ink-primary">{v.changeSummary}</td>
+                <td className="px-4 py-3 text-right space-x-2">
                   <Button size="sm" variant="ghost" onClick={() => setSelectedVersion(v)}>
                     View Snapshot
                   </Button>
@@ -84,10 +84,10 @@ export function VersionComparison({ versions = [] }) {
                   {compareTarget.newer.diff.updated.map((u, i) => (
                     <div key={i} className="grid grid-cols-1 md:grid-cols-3 gap-2 p-3 rounded-lg border border-line text-xs">
                       <div className="font-mono font-medium text-ink-primary">{u.path}</div>
-                      <div className="bg-red-50 dark:bg-red-950/30 p-2 rounded text-danger break-all">
+                      <div className="bg-danger-bg border border-danger/20 p-2 rounded text-danger break-all">
                         - {JSON.stringify(u.from)}
                       </div>
-                      <div className="bg-emerald-50 dark:bg-emerald-950/30 p-2 rounded text-success break-all">
+                      <div className="bg-success-bg border border-success/20 p-2 rounded text-success break-all">
                         + {JSON.stringify(u.to)}
                       </div>
                     </div>
@@ -100,7 +100,7 @@ export function VersionComparison({ versions = [] }) {
               <div>
                 <h4 className="text-xs font-semibold uppercase text-success mb-2">Added</h4>
                 {compareTarget.newer.diff.added.map((a, i) => (
-                  <div key={i} className="p-2 rounded bg-emerald-50 dark:bg-emerald-950/30 text-xs text-success mb-1">
+                  <div key={i} className="p-2 rounded bg-success-bg border border-success/20 text-xs text-success mb-1">
                     <strong>{a.path}:</strong> {JSON.stringify(a.value)}
                   </div>
                 ))}
@@ -111,7 +111,7 @@ export function VersionComparison({ versions = [] }) {
               <div>
                 <h4 className="text-xs font-semibold uppercase text-danger mb-2">Removed</h4>
                 {compareTarget.newer.diff.removed.map((r, i) => (
-                  <div key={i} className="p-2 rounded bg-red-50 dark:bg-red-950/30 text-xs text-danger mb-1">
+                  <div key={i} className="p-2 rounded bg-danger-bg border border-danger/20 text-xs text-danger mb-1">
                     <strong>{r.path}:</strong> {JSON.stringify(r.value)}
                   </div>
                 ))}
@@ -144,9 +144,9 @@ export function AuditTimeline({ events = [] }) {
               <span className="px-2 py-0.5 rounded-[4px] bg-surface-secondary border border-line text-[12px] font-bold text-ink-primary">
                 {ev.action}
               </span>
-              <span className="text-xs font-medium text-ink-secondary">
-                {ev.actorName || ev.actorId?.fullName || 'System'} ({ev.actorRole})
-              </span>
+                <span className="text-xs font-medium text-ink-secondary">
+                  {ev.actorName || ev.actorId?.fullName || 'System'} ({formatRole(ev.actorRole)})
+                </span>
             </div>
             <p className="text-sm text-ink-primary">{ev.description}</p>
           </div>

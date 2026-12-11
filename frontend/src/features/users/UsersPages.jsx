@@ -13,7 +13,7 @@ import { DataTable } from '../../components/ui/DataTable.jsx';
 import { Pagination } from '../../components/ui/Pagination.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 import { LoadingSkeleton, ErrorState } from '../../components/ui/FeedbackStates.jsx';
-import { formatDate } from '../../utils/format.js';
+import { formatDate, formatRole } from '../../utils/format.js';
 
 export function UsersListPage() {
   const navigate = useNavigate();
@@ -38,7 +38,7 @@ export function UsersListPage() {
       cell: ({ row }) => (
         <Link
           to={`/users/${row.original.id}`}
-          className="font-semibold text-accent hover:underline"
+          className="font-medium text-ink-primary hover:text-accent hover:underline"
           onClick={(e) => e.stopPropagation()}
         >
           {row.original.fullName}
@@ -51,8 +51,8 @@ export function UsersListPage() {
       accessorKey: 'role',
       header: 'Role',
       cell: ({ row }) => (
-        <span className="px-2 py-0.5 rounded border border-line bg-surface-secondary text-xs font-medium">
-          {row.original.role}
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-hover dark:bg-white/[0.06] text-[12px] font-normal text-ink-secondary whitespace-nowrap">
+          {formatRole(row.original.role)}
         </span>
       ),
     },
@@ -80,7 +80,7 @@ export function UsersListPage() {
       accessorKey: 'lastLoginAt',
       header: 'Last Login',
       cell: ({ row }) => (
-        <span className="text-xs text-ink-secondary tabular-nums">
+        <span className="text-[12px] text-ink-muted tabular-nums">
           {formatDate(row.original.lastLoginAt, { includeTime: true })}
         </span>
       ),
@@ -89,7 +89,7 @@ export function UsersListPage() {
       accessorKey: 'createdAt',
       header: 'Created',
       cell: ({ row }) => (
-        <span className="text-xs text-ink-secondary tabular-nums">
+        <span className="text-[12px] text-ink-muted tabular-nums">
           {formatDate(row.original.createdAt)}
         </span>
       ),
@@ -117,7 +117,7 @@ export function UsersListPage() {
         }
       />
 
-      <div className="bg-surface border border-line rounded-xl p-4 flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row gap-2.5">
         <div className="flex-1 max-w-md">
           <Input
             value={search}
@@ -364,7 +364,7 @@ export function UserDetailPage() {
     <div className="space-y-6">
       <PageHeader
         title={emp.fullName}
-        subtitle={`${emp.email} · ${emp.role}`}
+        subtitle={`${emp.email} · ${formatRole(emp.role)}`}
         breadcrumbs={[{ label: 'Users', to: '/users' }, { label: emp.fullName }]}
         actions={
           <PermissionGuard permission={PERMISSIONS.USERS_UPDATE}>
@@ -382,7 +382,9 @@ export function UserDetailPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
           <div>
             <span className="text-xs text-ink-muted block">Role</span>
-            <strong>{emp.role}</strong>
+            <span className="inline-flex items-center px-2.5 py-0.5 mt-1 rounded-full bg-surface-hover dark:bg-white/[0.06] text-[12px] font-normal text-ink-secondary">
+              {formatRole(emp.role)}
+            </span>
           </div>
           <div>
             <span className="text-xs text-ink-muted block">Account Status</span>

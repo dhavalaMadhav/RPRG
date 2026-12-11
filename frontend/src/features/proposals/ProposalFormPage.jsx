@@ -386,8 +386,8 @@ export function ProposalFormPage() {
               onClick={() => setStep(idx)}
               className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                 step === idx
-                  ? 'bg-accent text-white'
-                  : 'text-ink-secondary hover:bg-surface-secondary hover:text-ink-primary'
+                  ? 'bg-primary-btn text-primary-btn-text'
+                  : 'text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
               }`}
             >
               {label}
@@ -850,7 +850,7 @@ export function ProposalFormPage() {
             </div>
 
             {!form.borrower.name?.trim() && (
-              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-warning/30 text-xs text-warning">
+              <div className="p-3 rounded-xl bg-warning-bg border border-warning/30 text-xs text-warning">
                 Borrower name is missing. You can save as Draft now, or fill in Step 1 before saving as an Active Proposal.
               </div>
             )}
@@ -906,7 +906,7 @@ export function ProposalFormPage() {
         description={conflictInfo?.message}
       >
         <div className="space-y-4">
-          <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-warning/40 text-xs text-warning flex items-start gap-2">
+          <div className="p-3 rounded-xl bg-warning-bg border border-warning/40 text-xs text-warning flex items-start gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <p>
               Server version is <strong>v{conflictInfo?.currentVersion}</strong> while your editor held{' '}

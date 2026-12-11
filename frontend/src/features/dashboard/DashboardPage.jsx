@@ -22,16 +22,35 @@ import {
 } from 'lucide-react';
 import { dashboardApi } from '../../services/masters.api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useTheme } from '../../context/ThemeContext.jsx';
 import { PERMISSIONS } from '../../constants/index.js';
 import { PageHeader, PermissionGuard } from '../../components/shared/PageHeader.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { LoadingSkeleton, ErrorState } from '../../components/ui/FeedbackStates.jsx';
 import { formatDate, formatINR } from '../../utils/format.js';
 
-const CHART_COLORS = ['#003FFF', '#15803D', '#B45309', '#52525B', '#DC2626'];
+const CHART_COLORS_LIGHT = ['#003FFF', '#15803D', '#B45309', '#52525B', '#DC2626'];
+const CHART_COLORS_DARK = ['#60A5FA', '#4ADE80', '#FBBF24', '#A3A3A3', '#F87171'];
+
+const TOOLTIP_STYLE = {
+  backgroundColor: 'var(--surface-elevated)',
+  border: '1px solid var(--border-strong)',
+  borderRadius: '8px',
+  boxShadow: 'var(--shadow-md)',
+  color: 'var(--text-primary)',
+  fontFamily: 'Arimo, sans-serif',
+  fontSize: '13px',
+};
 
 export function DashboardPage() {
   const { user } = useAuth();
+  const { theme } = useTheme();
+  const isDark =
+    theme === 'dark' ||
+    (theme === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const chartColors = isDark ? CHART_COLORS_DARK : CHART_COLORS_LIGHT;
 
   const {
     data: summary,
@@ -129,14 +148,14 @@ export function DashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {kpis.map((k) => (
           <div key={k.label} className="bg-surface border border-line rounded-[8px] p-5">
-            <p className="text-[13px] font-bold text-ink-secondary">{k.label}</p>
-            <p className="text-[34px] font-normal tracking-[-1px] leading-[1.15] text-ink-primary mt-2 tabular-nums">
+            <p className="text-[13px] font-normal text-ink-secondary">{k.label}</p>
+            <p className="text-[32px] font-normal tracking-[-0.9px] leading-[1.15] text-ink-primary mt-2 tabular-nums">
               {k.value}
             </p>
             {k.sub && (
               <p className="text-[13px] text-ink-secondary tabular-nums mt-1">{k.sub}</p>
             )}
-            <p className="text-[13px] text-ink-muted mt-1.5">{k.note}</p>
+            <p className="text-[12px] text-ink-muted mt-1.5">{k.note}</p>
           </div>
         ))}
       </div>
@@ -155,10 +174,25 @@ export function DashboardPage() {
               {trends.monthlyProposals?.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={trends.monthlyProposals}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis dataKey="label" tick={{ fontSize: 12, fontFamily: 'Arimo, sans-serif' }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fontFamily: 'Arimo, sans-serif' }} />
-                    <Tooltip contentStyle={{ fontFamily: 'Arimo, sans-serif', fontSize: 13 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--divider)" vertical={false} />
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fill: 'var(--text-secondary)', fontSize: 12, fontFamily: 'Arimo, sans-serif' }}
+                      axisLine={{ stroke: 'var(--border)' }}
+                      tickLine={{ stroke: 'var(--border)' }}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fill: 'var(--text-secondary)', fontSize: 12, fontFamily: 'Arimo, sans-serif' }}
+                      axisLine={{ stroke: 'var(--border)' }}
+                      tickLine={{ stroke: 'var(--border)' }}
+                    />
+                    <Tooltip
+                      contentStyle={TOOLTIP_STYLE}
+                      itemStyle={{ color: 'var(--text-primary)' }}
+                      labelStyle={{ color: 'var(--text-secondary)', marginBottom: '4px' }}
+                      cursor={{ fill: 'var(--surface-hover)', opacity: 0.6 }}
+                    />
                     <Bar dataKey="count" name="Proposals" fill="var(--accent)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -187,14 +221,32 @@ export function DashboardPage() {
                       nameKey="status"
                       cx="50%"
                       cy="50%"
-                      outerRadius={85}
-                      label={(entry) => `${entry.status} (${entry.count})`}
+                      outerRadius={82}
+                      stroke="var(--surface)"
+                      strokeWidth={2}
+                      labelLine={{ stroke: 'var(--border-strong)' }}
+                      label={({ name, value, x, y, textAnchor }) => (
+                        <text
+                          x={x}
+                          y={y}
+                          fill="var(--text-secondary)"
+                          textAnchor={textAnchor}
+                          dominantBaseline="central"
+                          fontSize={12}
+                          fontFamily="Arimo, sans-serif"
+                        >
+                          {`${name} (${value})`}
+                        </text>
+                      )}
                     >
                       {trends.statusDistribution.map((_, idx) => (
-                        <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                        <Cell key={idx} fill={chartColors[idx % chartColors.length]} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={{ fontFamily: 'Arimo, sans-serif', fontSize: 13 }} />
+                    <Tooltip
+                      contentStyle={TOOLTIP_STYLE}
+                      itemStyle={{ color: 'var(--text-primary)' }}
+                    />
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
@@ -211,13 +263,13 @@ export function DashboardPage() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         <div className="bg-surface border border-line rounded-[8px] p-6">
           <div className="flex items-center justify-between pb-3 mb-2 border-b border-divider">
-            <h2 className="text-[18px] font-bold text-ink-primary flex items-center gap-2">
-              <FileText className="w-[18px] h-[18px] text-ink-secondary" strokeWidth={1.75} />
+            <h2 className="text-[16px] font-medium text-ink-primary flex items-center gap-2">
+              <FileText className="w-4 h-4 text-ink-muted" strokeWidth={1.75} />
               Recent Loan Proposals
             </h2>
             <Link
               to="/proposals"
-              className="text-[13px] text-accent hover:underline inline-flex items-center gap-1"
+              className="text-[13px] text-ink-secondary hover:text-ink-primary inline-flex items-center gap-1 transition-colors"
             >
               View all <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
             </Link>
@@ -235,7 +287,7 @@ export function DashboardPage() {
                   className="py-3 flex items-center justify-between gap-3 hover:bg-surface-hover px-2 rounded-[6px] transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-[14px] font-bold text-ink-primary truncate">
+                    <p className="text-[14px] font-medium text-ink-primary truncate">
                       {p.proposalNumber} · {p.borrowerName}
                     </p>
                     <p className="text-[13px] text-ink-secondary">
@@ -243,7 +295,7 @@ export function DashboardPage() {
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-[14px] font-bold tabular-nums text-ink-primary">
+                    <p className="text-[14px] font-normal tabular-nums text-ink-primary">
                       {formatINR(p.requestedLoanAmount, { compact: true })}
                     </p>
                     <p className="text-[12px] text-ink-muted tabular-nums">
@@ -258,13 +310,13 @@ export function DashboardPage() {
 
         <div className="bg-surface border border-line rounded-[8px] p-6">
           <div className="flex items-center justify-between pb-3 mb-2 border-b border-divider">
-            <h2 className="text-[18px] font-bold text-ink-primary flex items-center gap-2">
-              <Building2 className="w-[18px] h-[18px] text-ink-secondary" strokeWidth={1.75} />
+            <h2 className="text-[16px] font-medium text-ink-primary flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-ink-muted" strokeWidth={1.75} />
               Recent Properties
             </h2>
             <Link
               to="/properties"
-              className="text-[13px] text-accent hover:underline inline-flex items-center gap-1"
+              className="text-[13px] text-ink-secondary hover:text-ink-primary inline-flex items-center gap-1 transition-colors"
             >
               View all <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
             </Link>
@@ -282,7 +334,7 @@ export function DashboardPage() {
                   className="py-3 flex items-center justify-between gap-3 hover:bg-surface-hover px-2 rounded-[6px] transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-[14px] font-bold text-ink-primary truncate">
+                    <p className="text-[14px] font-medium text-ink-primary truncate">
                       {pr.propertyNumber} · {pr.ownerNames}
                     </p>
                     <p className="text-[13px] text-ink-secondary truncate">
@@ -290,7 +342,7 @@ export function DashboardPage() {
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-[14px] font-bold tabular-nums text-ink-primary">
+                    <p className="text-[14px] font-normal tabular-nums text-ink-primary">
                       {formatINR(pr.marketValue, { compact: true })}
                     </p>
                     <p className="text-[12px] text-ink-muted tabular-nums">
@@ -307,8 +359,8 @@ export function DashboardPage() {
       {/* Attention Required & Recent Activity */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         <div className="bg-surface border border-line rounded-[8px] p-6">
-          <h2 className="text-[18px] font-bold text-ink-primary flex items-center gap-2 pb-3 mb-2 border-b border-divider">
-            <AlertCircle className="w-[18px] h-[18px] text-warning" strokeWidth={1.75} />
+          <h2 className="text-[16px] font-medium text-ink-primary flex items-center gap-2 pb-3 mb-2 border-b border-divider">
+            <AlertCircle className="w-4 h-4 text-warning" strokeWidth={1.75} />
             Attention Required
           </h2>
           {attention.length === 0 ? (
@@ -321,15 +373,15 @@ export function DashboardPage() {
                 <Link
                   key={idx}
                   to={item.route}
-                  className="py-3 flex items-center justify-between gap-3 hover:bg-surface-hover px-2 rounded-[6px]"
+                  className="py-3 flex items-center justify-between gap-3 hover:bg-surface-hover px-2 rounded-[6px] transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-[14px] font-bold text-ink-primary truncate">
+                    <p className="text-[14px] font-medium text-ink-primary truncate">
                       {item.reference} — {item.title}
                     </p>
                     <p className="text-[13px] text-ink-secondary">{item.reason}</p>
                   </div>
-                  <span className="text-[13px] text-accent shrink-0">Review</span>
+                  <span className="text-[13px] text-ink-secondary shrink-0">Review</span>
                 </Link>
               ))}
             </div>
@@ -337,8 +389,8 @@ export function DashboardPage() {
         </div>
 
         <div className="bg-surface border border-line rounded-[8px] p-6">
-          <h2 className="text-[18px] font-bold text-ink-primary flex items-center gap-2 pb-3 mb-2 border-b border-divider">
-            <Clock className="w-[18px] h-[18px] text-ink-secondary" strokeWidth={1.75} />
+          <h2 className="text-[16px] font-medium text-ink-primary flex items-center gap-2 pb-3 mb-2 border-b border-divider">
+            <Clock className="w-4 h-4 text-ink-muted" strokeWidth={1.75} />
             Recent Activity
           </h2>
           {activity.length === 0 ? (
@@ -348,7 +400,7 @@ export function DashboardPage() {
               {activity.map((a) => (
                 <div key={a.id} className="py-3 flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[13px] font-bold text-ink-primary">
+                    <p className="text-[13px] font-medium text-ink-primary">
                       {a.actorName} ·{' '}
                       <span className="font-normal text-ink-secondary">{a.action}</span>
                     </p>

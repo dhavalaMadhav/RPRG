@@ -49,6 +49,17 @@ export function toDateInputValue(date) {
   return d.toISOString().slice(0, 10);
 }
 
+const ROLE_LABELS = {
+  SUPER_ADMIN: 'Super Admin',
+  EDITOR: 'Editor',
+  VIEWER: 'Viewer',
+};
+
+export function formatRole(role) {
+  if (!role) return '—';
+  return ROLE_LABELS[role] || role;
+}
+
 export function formatFileSize(bytes) {
   if (!bytes && bytes !== 0) return '—';
   if (bytes < 1024) return `${bytes} B`;

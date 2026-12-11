@@ -176,32 +176,32 @@ export function DocumentTable({ items = [], canArchive = false, onArchive }) {
 
   return (
     <>
-      <div className="overflow-x-auto border border-line rounded-xl bg-surface">
+      <div className="overflow-x-auto border border-line rounded-[8px] bg-surface">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-line bg-surface-secondary text-xs font-semibold text-ink-secondary">
-              <th className="p-3">File Name</th>
-              <th className="p-3">Category</th>
-              <th className="p-3">Size</th>
-              <th className="p-3">Scan Status</th>
-              <th className="p-3">Uploaded</th>
-              <th className="p-3 text-right">Actions</th>
+            <tr className="border-b border-divider text-[12px] font-medium text-ink-muted">
+              <th className="px-4 py-3">File Name</th>
+              <th className="px-4 py-3">Category</th>
+              <th className="px-4 py-3">Size</th>
+              <th className="px-4 py-3">Scan Status</th>
+              <th className="px-4 py-3">Uploaded</th>
+              <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line text-sm">
+          <tbody className="divide-y divide-divider text-[14px]">
             {items.map((doc) => (
-              <tr key={doc.id}>
-                <td className="p-3 font-medium text-ink-primary">{doc.originalFileName}</td>
-                <td className="p-3 text-ink-secondary">{doc.categoryLabel}</td>
-                <td className="p-3 text-ink-secondary tabular-nums">{formatFileSize(doc.sizeBytes)}</td>
-                <td className="p-3">
+              <tr key={doc.id} className="hover:bg-surface-hover/50 transition-colors duration-[150ms]">
+                <td className="px-4 py-3 text-ink-primary">{doc.originalFileName}</td>
+                <td className="px-4 py-3 text-ink-secondary">{doc.categoryLabel}</td>
+                <td className="px-4 py-3 text-ink-secondary tabular-nums">{formatFileSize(doc.sizeBytes)}</td>
+                <td className="px-4 py-3">
                   <StatusBadge status={doc.status} />
                   {doc.failureReason && (
                     <p className="text-[12px] text-danger mt-0.5">{doc.failureReason}</p>
                   )}
                 </td>
-                <td className="p-3 text-ink-secondary tabular-nums">{formatDate(doc.createdAt)}</td>
-                <td className="p-3 text-right space-x-2">
+                <td className="px-4 py-3 text-[12px] text-ink-muted tabular-nums">{formatDate(doc.createdAt)}</td>
+                <td className="px-4 py-3 text-right space-x-2">
                   {doc.status === 'CLEAN' && (
                     <a
                       href={mediaApi.documentAccessUrl(doc.id)}

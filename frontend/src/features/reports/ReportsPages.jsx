@@ -34,7 +34,7 @@ export function ReportsPage() {
       cell: ({ row }) => (
         <Link
           to={`/reports/${row.original._id}`}
-          className="font-semibold text-accent hover:underline tabular-nums"
+          className="font-medium text-ink-primary hover:text-accent hover:underline tabular-nums"
           onClick={(e) => e.stopPropagation()}
         >
           {row.original.reportNumber}
@@ -68,7 +68,7 @@ export function ReportsPage() {
       accessorKey: 'generatedAt',
       header: 'Generated Date',
       cell: ({ row }) => (
-        <span className="text-xs text-ink-secondary tabular-nums">
+        <span className="text-[12px] text-ink-muted tabular-nums">
           {formatDate(row.original.generatedAt, { includeTime: true })}
         </span>
       ),

@@ -19,13 +19,13 @@ export function CurrencyInput({
   return (
     <div className="w-full">
       {label && (
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <label htmlFor={id} className="block text-[14px] font-bold text-ink-primary leading-[1.4]">
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <label htmlFor={id} className="block text-[13px] font-medium text-ink-secondary leading-[1.4]">
             {label}
             {required && <span className="text-danger ml-0.5">*</span>}
           </label>
           {formattedPreview && formattedPreview !== 'Not provided' && (
-            <span className="text-[13px] font-bold text-accent tabular-nums">{formattedPreview}</span>
+            <span className="text-[12px] font-medium text-ink-secondary tabular-nums">{formattedPreview}</span>
           )}
         </div>
       )}
@@ -44,7 +44,7 @@ export function CurrencyInput({
             onChange(raw);
           }}
           placeholder={placeholder}
-          className="w-full h-[44px] pl-8 pr-3.5 rounded-[6px] bg-surface border border-line-strong focus:border-accent text-[15px] text-ink-primary tabular-nums placeholder:text-ink-muted transition-colors duration-[180ms] ease-swiss-out"
+          className="w-full h-10 pl-8 pr-3 rounded-[6px] bg-input-bg border border-input-border focus:border-line-strong dark:focus:border-[#404040] focus:outline-none text-[14px] text-ink-primary tabular-nums placeholder:text-input-placeholder disabled:bg-surface-secondary disabled:text-ink-disabled disabled:border-line transition-colors duration-[160ms] ease-swiss-out"
         />
       </div>
       {tooltip && <p className="mt-1.5 text-[13px] text-ink-muted">{tooltip}</p>}

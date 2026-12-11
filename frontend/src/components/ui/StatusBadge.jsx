@@ -1,91 +1,89 @@
 import { clsx } from 'clsx';
-import { CheckCircle2, XCircle, Clock, MinusCircle, ShieldAlert } from 'lucide-react';
 
 const STATUS_CONFIG = {
   YES: {
     label: 'Yes',
-    classes: 'bg-success-bg text-success border-success/25',
-    Icon: CheckCircle2,
+    classes: 'bg-success-bg text-success',
+    dot: 'bg-success',
   },
   NO: {
     label: 'No',
-    classes: 'bg-danger-bg text-danger border-danger/25',
-    Icon: XCircle,
+    classes: 'bg-danger-bg text-danger',
+    dot: 'bg-danger',
   },
   PENDING: {
     label: 'Pending',
-    classes: 'bg-warning-bg text-warning border-warning/25',
-    Icon: Clock,
+    classes: 'bg-warning-bg text-warning',
+    dot: 'bg-warning',
   },
   NOT_PROVIDED: {
     label: 'Not provided',
-    classes: 'bg-surface-secondary text-ink-secondary border-line-strong',
-    Icon: MinusCircle,
+    classes: 'bg-surface-hover dark:bg-white/[0.06] text-ink-secondary',
+    dot: 'bg-ink-muted',
   },
   CLEAN: {
     label: 'Clean',
-    classes: 'bg-success-bg text-success border-success/25',
-    Icon: CheckCircle2,
+    classes: 'bg-success-bg text-success',
+    dot: 'bg-success',
   },
   READY: {
     label: 'Ready',
-    classes: 'bg-success-bg text-success border-success/25',
-    Icon: CheckCircle2,
+    classes: 'bg-success-bg text-success',
+    dot: 'bg-success',
   },
   INFECTED: {
     label: 'Quarantined',
-    classes: 'bg-danger-bg text-danger border-danger/25',
-    Icon: ShieldAlert,
+    classes: 'bg-danger-bg text-danger',
+    dot: 'bg-danger',
   },
   FAILED: {
     label: 'Failed',
-    classes: 'bg-danger-bg text-danger border-danger/25',
-    Icon: XCircle,
+    classes: 'bg-danger-bg text-danger',
+    dot: 'bg-danger',
   },
   SCANNING: {
     label: 'Scanning',
-    classes: 'bg-warning-bg text-warning border-warning/25',
-    Icon: Clock,
+    classes: 'bg-warning-bg text-warning',
+    dot: 'bg-warning',
   },
   PROCESSING: {
     label: 'Processing',
-    classes: 'bg-warning-bg text-warning border-warning/25',
-    Icon: Clock,
+    classes: 'bg-warning-bg text-warning',
+    dot: 'bg-warning',
   },
   UPLOADED: {
     label: 'Queued for scan',
-    classes: 'bg-warning-bg text-warning border-warning/25',
-    Icon: Clock,
+    classes: 'bg-warning-bg text-warning',
+    dot: 'bg-warning',
   },
   DRAFT: {
     label: 'Draft',
-    classes: 'bg-surface-secondary text-ink-secondary border-line-strong',
-    Icon: MinusCircle,
+    classes: 'bg-surface-hover dark:bg-white/[0.06] text-ink-secondary',
+    dot: 'bg-ink-muted',
   },
   ACTIVE: {
     label: 'Active',
-    classes: 'bg-accent-subtle text-accent border-accent/25',
-    Icon: CheckCircle2,
+    classes: 'bg-success-bg text-success',
+    dot: 'bg-success',
   },
 };
 
 export function StatusBadge({ status, labelOverride = '', className = '' }) {
   const cfg = STATUS_CONFIG[status] || {
     label: status || 'Unknown',
-    classes: 'bg-surface-secondary text-ink-secondary border-line-strong',
-    Icon: null,
+    classes: 'bg-surface-hover dark:bg-white/[0.06] text-ink-secondary',
+    dot: 'bg-ink-muted',
   };
-  const Icon = cfg.Icon;
 
   return (
     <span
       className={clsx(
-        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[4px] border text-[12px] font-normal whitespace-nowrap leading-[1.4]',
+        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-normal whitespace-nowrap leading-[1.4]',
         cfg.classes,
         className
       )}
     >
-      {Icon && <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+      <span className={clsx('w-1.5 h-1.5 rounded-full shrink-0', cfg.dot)} aria-hidden="true" />
       <span>{labelOverride || cfg.label}</span>
     </span>
   );

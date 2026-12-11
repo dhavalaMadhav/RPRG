@@ -10,7 +10,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { PageHeader } from '../../components/shared/PageHeader.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Input, Select } from '../../components/ui/FormControls.jsx';
-import { formatDate } from '../../utils/format.js';
+import { formatDate, formatRole } from '../../utils/format.js';
 
 export function SettingsPage() {
   const location = useLocation();
@@ -110,9 +110,9 @@ export function SettingsPage() {
             key={t.key}
             to={t.to}
             className={({ isActive }) =>
-              `px-4 py-2.5 text-xs font-medium border-b-2 whitespace-nowrap ${
+              `px-4 py-2.5 text-xs font-medium border-b-2 whitespace-nowrap transition-colors duration-[150ms] ${
                 isActive || (sub === 'profile' && t.key === 'profile' && location.pathname === '/settings')
-                  ? 'border-accent text-accent'
+                  ? 'border-accent text-accent dark:border-primary-btn dark:text-ink-primary'
                   : 'border-transparent text-ink-secondary hover:text-ink-primary'
               }`
             }
@@ -127,7 +127,7 @@ export function SettingsPage() {
           <Input label="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
           <Input label="Email Address" disabled value={profile?.email || ''} />
           <Input label="Mobile Number" value={mobile} onChange={(e) => setMobile(e.target.value)} />
-          <Input label="Assigned Role" disabled value={profile?.role || ''} />
+          <Input label="Assigned Role" disabled value={formatRole(profile?.role)} />
           <Button loading={profileMut.isPending} onClick={() => profileMut.mutate()}>
             Save Profile
           </Button>
@@ -240,10 +240,10 @@ export function SettingsPage() {
                 key={opt.id}
                 type="button"
                 onClick={() => setTheme(opt.id)}
-                className={`p-3 rounded-xl border text-sm font-medium ${
+                className={`p-3 rounded-xl border text-sm font-medium transition-colors duration-[150ms] ${
                   theme === opt.id
-                    ? 'border-accent bg-accent/10 text-accent'
-                    : 'border-line bg-surface-secondary text-ink-primary'
+                    ? 'border-accent bg-accent/10 text-accent dark:border-primary-btn dark:bg-surface-selected dark:text-ink-primary'
+                    : 'border-line bg-surface-secondary text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
                 }`}
               >
                 {opt.label}
