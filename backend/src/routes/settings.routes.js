@@ -4,6 +4,8 @@ import { User, Notification } from '../models/index.js';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { validateRequest } from '../middleware/validate.middleware.js';
 import { idParamSchema } from '../validators/schemas.js';
+import { validateIndianMobile } from '../utils/indianValidators.js';
+import { ValidationError } from '../utils/errors.js';
 import { sendSuccess } from '../utils/response.js';
 import { getEnv } from '../config/env.js';
 
@@ -38,9 +40,22 @@ router.patch(
   }),
   async (req, res, next) => {
     try {
+      const updates = { ...req.body };
+      if (updates.mobile !== undefined) {
+        const trimmed = String(updates.mobile || '').trim();
+        if (trimmed) {
+          const mobileCheck = validateIndianMobile(trimmed);
+          if (!mobileCheck.valid) {
+            throw new ValidationError(mobileCheck.message);
+          }
+          updates.mobile = mobileCheck.normalized;
+        } else {
+          updates.mobile = '';
+        }
+      }
       const updated = await User.findByIdAndUpdate(
         req.user.id,
-        { $set: req.body },
+        { $set: updates },
         { new: true }
       )
         .select('-passwordHash')

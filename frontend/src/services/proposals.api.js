@@ -7,6 +7,7 @@ export const proposalsApi = {
   update: (id, payload) => apiClient.patch(`/proposals/${id}`, payload).then((r) => r.data.data),
   archive: (id, reason) =>
     apiClient.delete(`/proposals/${id}`, { data: { reason } }).then((r) => r.data.data),
+  discardDraft: (id) => apiClient.delete(`/proposals/${id}/draft`).then((r) => r.data.data),
   restore: (id) => apiClient.post(`/proposals/${id}/restore`).then((r) => r.data.data),
   linkProperty: (id, payload) =>
     apiClient.post(`/proposals/${id}/properties`, payload).then((r) => r.data.data),

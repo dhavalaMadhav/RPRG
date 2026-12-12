@@ -12,8 +12,10 @@ import { Input, Select } from '../../components/ui/FormControls.jsx';
 import { DataTable } from '../../components/ui/DataTable.jsx';
 import { Pagination } from '../../components/ui/Pagination.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
+import { ValidationFeedback } from '../../components/ui/ValidationFeedback.jsx';
 import { LoadingSkeleton, ErrorState } from '../../components/ui/FeedbackStates.jsx';
 import { formatDate, formatRole } from '../../utils/format.js';
+import { validateIndianMobile } from '../../utils/indianValidators.js';
 
 export function UsersListPage() {
   const navigate = useNavigate();
@@ -230,18 +232,21 @@ export function UserFormPage() {
     }
   }, [existing]);
 
+  const mobileValidation = validateIndianMobile(form.mobile);
+
   const saveMut = useMutation({
     mutationFn: () => {
+      const cleanMobile = mobileValidation.normalized || form.mobile;
       if (isEdit) {
         return adminApi.updateUser(id, {
           fullName: form.fullName,
-          mobile: form.mobile,
+          mobile: cleanMobile,
           role: form.role,
           branchCode: form.branchCode,
           isActive: form.isActive,
         });
       }
-      return adminApi.createUser(form);
+      return adminApi.createUser({ ...form, mobile: cleanMobile });
     },
     onSuccess: (saved) => {
       toast.success(isEdit ? 'Employee updated.' : 'Employee account created.');
@@ -267,6 +272,10 @@ export function UserFormPage() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          if (form.mobile && !mobileValidation.valid) {
+            toast.error(mobileValidation.message);
+            return;
+          }
           saveMut.mutate();
         }}
         className="bg-surface border border-line rounded-xl p-6 space-y-4"
@@ -285,11 +294,24 @@ export function UserFormPage() {
           value={form.email}
           onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
         />
-        <Input
-          label="Mobile Number"
-          value={form.mobile}
-          onChange={(e) => setForm((f) => ({ ...f, mobile: e.target.value }))}
-        />
+        <div>
+          <Input
+            label="Mobile Number"
+            value={form.mobile}
+            onChange={(e) => setForm((f) => ({ ...f, mobile: e.target.value }))}
+            onBlur={() => {
+              if (form.mobile && mobileValidation.valid && mobileValidation.normalized) {
+                setForm((f) => ({ ...f, mobile: mobileValidation.normalized }));
+              }
+            }}
+            placeholder="10-digit mobile or +91 format"
+            className={mobileValidation.severity === 'error' ? 'border-danger focus:border-danger tabular-nums' : 'tabular-nums'}
+          />
+          <ValidationFeedback
+            severity={mobileValidation.severity}
+            message={mobileValidation.message}
+          />
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Select
             label="Role"

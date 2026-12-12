@@ -8,6 +8,7 @@ import {
   linkPropertyToProposal,
   unlinkPropertyFromProposal,
   archiveProposal,
+  discardProposalDraft,
   restoreProposal,
 } from '../services/proposal.service.js';
 import { listResourceDocuments } from '../services/media.service.js';
@@ -17,7 +18,7 @@ import { listReports } from '../services/report.service.js';
 import { ProposalProperty } from '../models/index.js';
 import { serializeProperty } from '../services/property.service.js';
 import { authenticate } from '../middleware/auth.middleware.js';
-import { requirePermission } from '../middleware/authorize.middleware.js';
+import { requireAnyPermission, requirePermission } from '../middleware/authorize.middleware.js';
 import { validateRequest } from '../middleware/validate.middleware.js';
 import { buildRecordScopeFilter } from '../security/permissions/rbac.js';
 import { PERMISSIONS } from '../constants/index.js';
@@ -92,6 +93,20 @@ router.delete(
     try {
       const archived = await archiveProposal(req.params.id, { reason: req.body?.reason }, req.user, req);
       sendSuccess(res, archived);
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+router.delete(
+  '/:id/draft',
+  requireAnyPermission([PERMISSIONS.PROPOSALS_CREATE, PERMISSIONS.PROPOSALS_UPDATE, PERMISSIONS.PROPOSALS_ARCHIVE]),
+  validateRequest({ params: idParamSchema }),
+  async (req, res, next) => {
+    try {
+      const result = await discardProposalDraft(req.params.id, req.user, req);
+      sendSuccess(res, result);
     } catch (err) {
       next(err);
     }

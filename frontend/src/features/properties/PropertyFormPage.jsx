@@ -1,58 +1,48 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, Save, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Save, AlertTriangle, CheckCircle2, Trash2 } from 'lucide-react';
 import { propertiesApi } from '../../services/properties.api.js';
 import { proposalsApi } from '../../services/proposals.api.js';
 import { mastersApi } from '../../services/masters.api.js';
 import { extractApiError } from '../../services/apiClient.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import {
-  EXTENT_UNIT_OPTIONS,
-  TRANSACTION_TYPE_OPTIONS,
-  VALUATION_BASIS_OPTIONS,
-} from '../../constants/index.js';
+import { TRANSACTION_TYPE_OPTIONS } from '../../constants/index.js';
 import { PageHeader } from '../../components/shared/PageHeader.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Input, Select, Textarea } from '../../components/ui/FormControls.jsx';
 import { CurrencyInput } from '../../components/ui/CurrencyInput.jsx';
-import { Dialog } from '../../components/ui/Dialog.jsx';
+import { ConfirmationDialog, Dialog } from '../../components/ui/Dialog.jsx';
 import { LoadingSkeleton } from '../../components/ui/FeedbackStates.jsx';
+import { FormStepper } from '../../components/shared/FormStepper.jsx';
+import { DraftStatusIndicator } from '../../components/shared/DraftStatusIndicator.jsx';
 import { OwnerFields, PartyFields } from '../../components/forms/PartyFields.jsx';
 import { SurveyParcelTable } from '../../components/forms/SurveyParcelTable.jsx';
 import { DocumentStatusSelector } from '../../components/forms/DocumentStatusSelector.jsx';
 import { DuplicateDetectionDialog } from '../../components/forms/DuplicateDetectionDialog.jsx';
-import { MapPicker } from '../../components/shared/MapPicker.jsx';
+import { useFormDraftProgress } from '../../hooks/useFormDraftProgress.js';
 import { toDateInputValue, formatINR } from '../../utils/format.js';
+import { validateIndianMobile } from '../../utils/indianValidators.js';
 
 const SECTIONS = [
-  { id: 'sec-a', label: 'A. Basic Information' },
-  { id: 'sec-b', label: 'B. Owner Details' },
-  { id: 'sec-c', label: 'C. Reference Details' },
-  { id: 'sec-d', label: 'D. Land & Survey Details' },
-  { id: 'sec-e', label: 'E. Title & Transaction' },
-  { id: 'sec-f', label: 'F. Third-Party Agreements' },
-  { id: 'sec-g', label: 'G. Court Cases' },
-  { id: 'sec-h', label: 'H. Property Valuation' },
-  { id: 'sec-i', label: 'I. Other Issues & Notes' },
-  { id: 'sec-j', label: 'J. Landmark' },
-  { id: 'sec-k', label: 'K. Map & Location' },
-  { id: 'sec-m', label: 'M. Review & Save' },
+  { key: 'sec-a', id: 'sec-a', label: 'Date', shortLabel: 'Date', title: 'Date' },
+  { key: 'sec-b', id: 'sec-b', label: 'Owner Details', shortLabel: 'Owner', title: 'Owner Details' },
+  { key: 'sec-c', id: 'sec-c', label: 'Reference Details', shortLabel: 'Reference', title: 'Reference Details' },
+  { key: 'sec-d', id: 'sec-d', label: 'Land & Survey', shortLabel: 'Parcels', title: 'Land & Survey Details' },
+  { key: 'sec-e', id: 'sec-e', label: 'Title & Zone', shortLabel: 'Title', title: 'Title, Transaction & Land Use' },
+  { key: 'sec-f', id: 'sec-f', label: 'Agreements', shortLabel: 'Agreements', title: 'Any Third Party Agreements' },
+  { key: 'sec-g', id: 'sec-g', label: 'Court Cases', shortLabel: 'Court', title: 'Court Cases' },
+  { key: 'sec-h', id: 'sec-h', label: 'Valuation', shortLabel: 'Valuation', title: 'Property Valuation' },
+  { key: 'sec-i', id: 'sec-i', label: 'Issues & Notes', shortLabel: 'Notes', title: 'Other Issues & General Notes' },
+  { key: 'sec-j', id: 'sec-j', label: 'Land Mark', shortLabel: 'Landmark', title: 'Land Mark Of Property' },
+  { key: 'sec-k', id: 'sec-k', label: 'Review & Save', shortLabel: 'Review', title: 'Review & Save' },
 ];
-
-const EMPTY_VALUATION = {
-  amount: '',
-  basis: 'NOT_CONFIRMED',
-  unit: '',
-  valuationDate: '',
-  sourceRemarks: '',
-};
 
 const INITIAL_FORM = {
   propertyDate: toDateInputValue(new Date()),
   description: '',
-  propertyTypeId: '',
-  owners: [{ name: '', mobile: '', email: '', fullAddressText: '', ownershipShare: '' }],
+  owners: [{ name: '', mobile: '', email: '', fullAddressText: '' }],
   reference: { name: '', mobile: '', email: '', fullAddressText: '' },
   parcels: [
     {
@@ -70,22 +60,92 @@ const INITIAL_FORM = {
   transactionType: '',
   transactionOtherDetails: '',
   landUseId: '',
-  landUseNotes: '',
   thirdPartyAgreements: { status: 'NOT_PROVIDED', entries: [] },
   courtCases: { status: 'NOT_PROVIDED', entries: [] },
   valuations: {
-    ownerRate: { ...EMPTY_VALUATION },
-    cardValue: { ...EMPTY_VALUATION },
-    marketValue: { ...EMPTY_VALUATION },
+    ownerRate: { amount: '' },
+    cardValue: { amount: '' },
+    marketValue: { amount: '' },
   },
-  otherIssuesStatus: 'NOT_PROVIDED',
   otherIssues: '',
   generalNotes: '',
   landmark: '',
-  location: null,
   recordStatus: 'ACTIVE',
   duplicateOverrideReason: '',
 };
+
+function computePropertyStepCompletion(f) {
+  return [
+    Boolean(f.propertyDate),
+    (f.owners || []).some((o) => Boolean(o.name?.trim())),
+    Boolean(f.reference?.name?.trim()),
+    (f.parcels || []).some((p) => Boolean(p.propertyDetails?.trim() || p.surveyNumber?.trim())),
+    Boolean(f.titleDetails?.trim() || f.transactionType || f.landUseId),
+    Boolean(f.thirdPartyAgreements?.status && f.thirdPartyAgreements.status !== 'NOT_PROVIDED'),
+    Boolean(f.courtCases?.status && f.courtCases.status !== 'NOT_PROVIDED'),
+    Boolean(
+      f.valuations?.ownerRate?.amount ||
+        f.valuations?.cardValue?.amount ||
+        f.valuations?.marketValue?.amount
+    ),
+    Boolean(f.otherIssues?.trim() || f.generalNotes?.trim()),
+    Boolean(f.landmark?.trim()),
+    false,
+  ];
+}
+
+function buildPropertyPayload(formState, targetStatus, overrideReason = '') {
+  return {
+    propertyDate: formState.propertyDate,
+    description: formState.parcels?.[0]?.propertyDetails?.trim() || formState.description || '',
+    owners: (formState.owners || [])
+      .filter((o) => o.name?.trim())
+      .map(({ partyId, updateParty, name, mobile, email, fullAddressText }) => {
+        const mob = validateIndianMobile(mobile || '');
+        return {
+          ...(partyId ? { partyId, updateParty } : {}),
+          name,
+          mobile: mob.valid && mob.normalized ? mob.normalized : mobile,
+          email,
+          fullAddressText,
+        };
+      }),
+    reference: formState.reference?.name?.trim()
+      ? (() => {
+          const refMob = validateIndianMobile(formState.reference.mobile || '');
+          return {
+            ...(formState.reference.partyId
+              ? { partyId: formState.reference.partyId, updateParty: formState.reference.updateParty }
+              : {}),
+            name: formState.reference.name,
+            mobile:
+              refMob.valid && refMob.normalized ? refMob.normalized : formState.reference.mobile,
+            email: formState.reference.email,
+            fullAddressText: formState.reference.fullAddressText,
+          };
+        })()
+      : null,
+    parcels: formState.parcels,
+    titleDetails: formState.titleDetails,
+    transactionType: formState.transactionType,
+    transactionOtherDetails:
+      formState.transactionType === 'OTHERS' ? formState.transactionOtherDetails : '',
+    landUseId: formState.landUseId || null,
+    thirdPartyAgreements: { status: formState.thirdPartyAgreements.status, entries: [] },
+    courtCases: { status: formState.courtCases.status, entries: [] },
+    valuations: {
+      ownerRate: { amount: formState.valuations.ownerRate.amount || null },
+      cardValue: { amount: formState.valuations.cardValue.amount || null },
+      marketValue: { amount: formState.valuations.marketValue.amount || null },
+    },
+    otherIssuesStatus: formState.otherIssues?.trim() ? 'YES' : 'NOT_PROVIDED',
+    otherIssues: formState.otherIssues,
+    generalNotes: formState.generalNotes,
+    landmark: formState.landmark,
+    recordStatus: targetStatus,
+    duplicateOverrideReason: overrideReason || formState.duplicateOverrideReason,
+  };
+}
 
 export function PropertyFormPage() {
   const { id } = useParams();
@@ -95,107 +155,216 @@ export function PropertyFormPage() {
   const returnProposalId = searchParams.get('linkToProposalId');
   const queryClient = useQueryClient();
   const toast = useToast();
+  const { user } = useAuth();
 
   const [form, setForm] = useState(INITIAL_FORM);
   const [version, setVersion] = useState(1);
   const [dupCandidates, setDupCandidates] = useState([]);
   const [dupOpen, setDupOpen] = useState(false);
   const [conflictInfo, setConflictInfo] = useState(null);
-  const [activeSection, setActiveSection] = useState('sec-a');
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const [loadedRecordStatus, setLoadedRecordStatus] = useState(null);
 
-  const { data: existing, isLoading: loadingProp } = useQuery({
-    queryKey: ['property', id],
-    queryFn: () => propertiesApi.get(id),
-    enabled: isEdit,
+  const formRef = useRef(form);
+  formRef.current = form;
+  const hydratedRecordIdRef = useRef(null);
+  const restoredScrollDoneRef = useRef(false);
+
+  const handleDraftSaved = useCallback((saved) => {
+    setVersion(saved.version);
+    setLoadedRecordStatus(saved.recordStatus);
+    setForm((prev) => {
+      let namedIdx = 0;
+      const nextOwners = (prev.owners || []).map((owner) => {
+        if (!owner.name?.trim()) return owner;
+        const srvOwner = saved.owners?.[namedIdx];
+        namedIdx += 1;
+        const srvPartyId = srvOwner?.partyId?._id || srvOwner?.partyId;
+        if (!srvPartyId) return owner;
+        return { ...owner, partyId: srvPartyId, updateParty: true };
+      });
+      const srvRefId = saved.referencePartyId?._id || saved.referencePartyId;
+      return {
+        ...prev,
+        owners: nextOwners,
+        reference:
+          prev.reference?.name?.trim() && srvRefId
+            ? { ...prev.reference, partyId: srvRefId, updateParty: true }
+            : prev.reference,
+      };
+    });
+  }, []);
+
+  const recordScope = id || (returnProposalId ? `new:link:${returnProposalId}` : 'new');
+
+  const draft = useFormDraftProgress({
+    userId: user?.id,
+    formType: 'property',
+    routeRecordId: id || null,
+    recordScope,
+    totalSteps: SECTIONS.length,
+    loadedRecordStatus,
+    serializeDraft: () => buildPropertyPayload(formRef.current, 'DRAFT'),
+    saveDraftApi: async (draftId, payload, expectedVersion) => {
+      if (draftId) {
+        return propertiesApi.update(draftId, { ...payload, version: expectedVersion });
+      }
+      return propertiesApi.create(payload);
+    },
+    discardDraftApi: (draftId) => propertiesApi.discardDraft(draftId),
+    onDraftSaved: handleDraftSaved,
   });
 
-  const { data: propTypes = [] } = useQuery({
-    queryKey: ['masters', 'PROPERTY_TYPE'],
-    queryFn: () => mastersApi.listByCategory('PROPERTY_TYPE'),
+  const activeSectionIdx = draft.step;
+  const effectiveTargetId = id || draft.activeDraftId;
+  const fetchTargetId = id || draft.restoredDraftId;
+
+  const {
+    data: existing,
+    isLoading: loadingProp,
+    isError: fetchError,
+  } = useQuery({
+    queryKey: ['property', fetchTargetId],
+    queryFn: () => propertiesApi.get(fetchTargetId),
+    enabled: Boolean(fetchTargetId),
+    retry: false,
   });
+
   const { data: landUses = [] } = useQuery({
     queryKey: ['masters', 'LAND_USE'],
     queryFn: () => mastersApi.listByCategory('LAND_USE'),
   });
 
+  // Invalidate stale restored draft references (missing/archived/already submitted)
   useEffect(() => {
-    if (existing) {
-      setVersion(existing.version);
-      setForm({
-        propertyDate: toDateInputValue(existing.propertyDate),
-        description: existing.description || '',
-        propertyTypeId: existing.propertyTypeId || '',
-        owners:
-          existing.owners?.length > 0
-            ? existing.owners.map((o) => ({
-                partyId: o.partyId?._id,
-                updateParty: true,
-                name: o.partyId?.name || '',
-                mobile: o.partyId?.mobile || '',
-                email: o.partyId?.email || '',
-                fullAddressText: o.partyId?.fullAddressText || '',
-                ownershipShare: o.ownershipShare || '',
-              }))
-            : INITIAL_FORM.owners,
-        reference: existing.referencePartyId
-          ? {
-              partyId: existing.referencePartyId._id,
-              updateParty: true,
-              name: existing.referencePartyId.name || '',
-              mobile: existing.referencePartyId.mobile || '',
-              email: existing.referencePartyId.email || '',
-              fullAddressText: existing.referencePartyId.fullAddressText || '',
-            }
-          : INITIAL_FORM.reference,
-        parcels:
-          existing.parcels?.length > 0
-            ? existing.parcels.map((p) => ({
-                propertyDetails: p.propertyDetails || '',
-                extent: p.extent || '',
-                extentUnit: p.extentUnit || 'ACRES',
-                surveyNumber: p.surveyNumber || '',
-                stateId: p.stateId || null,
-                districtId: p.districtId || null,
-                mandalId: p.mandalId || null,
-                villageId: p.villageId || null,
-              }))
-            : INITIAL_FORM.parcels,
-        titleDetails: existing.titleDetails || '',
-        transactionType: existing.transactionType || '',
-        transactionOtherDetails: existing.transactionOtherDetails || '',
-        landUseId: existing.landUseId || '',
-        landUseNotes: existing.landUseNotes || '',
-        thirdPartyAgreements: existing.thirdPartyAgreements || { status: 'NOT_PROVIDED', entries: [] },
-        courtCases: existing.courtCases || { status: 'NOT_PROVIDED', entries: [] },
-        valuations: {
-          ownerRate: { ...EMPTY_VALUATION, ...(existing.valuations?.ownerRate || {}), valuationDate: toDateInputValue(existing.valuations?.ownerRate?.valuationDate) },
-          cardValue: { ...EMPTY_VALUATION, ...(existing.valuations?.cardValue || {}), valuationDate: toDateInputValue(existing.valuations?.cardValue?.valuationDate) },
-          marketValue: { ...EMPTY_VALUATION, ...(existing.valuations?.marketValue || {}), valuationDate: toDateInputValue(existing.valuations?.marketValue?.valuationDate) },
-        },
-        otherIssuesStatus: existing.otherIssuesStatus || 'NOT_PROVIDED',
-        otherIssues: existing.otherIssues || '',
-        generalNotes: existing.generalNotes || '',
-        landmark: existing.landmark || '',
-        location: existing.location?.coordinates?.length === 2 ? existing.location : null,
-        recordStatus: existing.recordStatus || 'ACTIVE',
-        duplicateOverrideReason: existing.duplicateOverrideReason || '',
-      });
+    if (!isEdit && draft.restoredDraftId && (fetchError || (existing && existing.recordStatus !== 'DRAFT'))) {
+      hydratedRecordIdRef.current = null;
+      draft.invalidateStaleRestoredDraft();
+      setForm(INITIAL_FORM);
     }
-  }, [existing]);
+  }, [draft, existing, fetchError, isEdit]);
+
+  useEffect(() => {
+    if (!existing) return;
+    if (!isEdit && existing.recordStatus !== 'DRAFT') return;
+    if (hydratedRecordIdRef.current === existing.id) return;
+
+    hydratedRecordIdRef.current = existing.id;
+    setVersion(existing.version);
+    setLoadedRecordStatus(existing.recordStatus);
+    draft.syncServerVersion(existing.version, existing.id);
+
+    setForm({
+      propertyDate: toDateInputValue(existing.propertyDate),
+      description: existing.description || '',
+      owners:
+        existing.owners?.length > 0
+          ? existing.owners.map((o) => ({
+              partyId: o.partyId?._id,
+              updateParty: true,
+              name: o.partyId?.name || '',
+              mobile: o.partyId?.mobile || '',
+              email: o.partyId?.email || '',
+              fullAddressText: o.partyId?.fullAddressText || '',
+            }))
+          : INITIAL_FORM.owners,
+      reference: existing.referencePartyId
+        ? {
+            partyId: existing.referencePartyId._id,
+            updateParty: true,
+            name: existing.referencePartyId.name || '',
+            mobile: existing.referencePartyId.mobile || '',
+            email: existing.referencePartyId.email || '',
+            fullAddressText: existing.referencePartyId.fullAddressText || '',
+          }
+        : INITIAL_FORM.reference,
+      parcels:
+        existing.parcels?.length > 0
+          ? existing.parcels.map((p) => ({
+              propertyDetails: p.propertyDetails || existing.description || '',
+              extent: p.extent || '',
+              extentUnit: p.extentUnit || 'ACRES',
+              surveyNumber: p.surveyNumber || '',
+              stateId: p.stateId || null,
+              districtId: p.districtId || null,
+              mandalId: p.mandalId || null,
+              villageId: p.villageId || null,
+            }))
+          : INITIAL_FORM.parcels,
+      titleDetails: existing.titleDetails || '',
+      transactionType: existing.transactionType || '',
+      transactionOtherDetails: existing.transactionOtherDetails || '',
+      landUseId: existing.landUseId || '',
+      thirdPartyAgreements: {
+        status: existing.thirdPartyAgreements?.status || 'NOT_PROVIDED',
+        entries: [],
+      },
+      courtCases: {
+        status: existing.courtCases?.status || 'NOT_PROVIDED',
+        entries: [],
+      },
+      valuations: {
+        ownerRate: { amount: existing.valuations?.ownerRate?.amount ?? '' },
+        cardValue: { amount: existing.valuations?.cardValue?.amount ?? '' },
+        marketValue: { amount: existing.valuations?.marketValue?.amount ?? '' },
+      },
+      otherIssues: existing.otherIssues || '',
+      generalNotes: existing.generalNotes || '',
+      landmark: existing.landmark || '',
+      recordStatus: existing.recordStatus || 'ACTIVE',
+      duplicateOverrideReason: existing.duplicateOverrideReason || '',
+    });
+  }, [draft, existing, isEdit]);
+
+  const isHydratingRecord =
+    Boolean(fetchTargetId) && (loadingProp || (Boolean(existing) && hydratedRecordIdRef.current !== existing?.id));
+  const liveStepCompletion = computePropertyStepCompletion(form);
+
+  useEffect(() => {
+    if (isHydratingRecord) return;
+    draft.syncCompletedSteps(liveStepCompletion);
+  }, [draft, isHydratingRecord, liveStepCompletion]);
+
+  // After restoring a draft/edit step > 0 on mount, scroll cleanly to that section once
+  useEffect(() => {
+    if (isHydratingRecord || restoredScrollDoneRef.current) return;
+    restoredScrollDoneRef.current = true;
+    if (activeSectionIdx > 0 && SECTIONS[activeSectionIdx]) {
+      const target = document.getElementById(SECTIONS[activeSectionIdx].id);
+      target?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+    }
+  }, [activeSectionIdx, isHydratingRecord]);
+
+  const updateForm = useCallback(
+    (updater) => {
+      setForm((prev) => {
+        const next = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
+        draft.markDirty(computePropertyStepCompletion(next));
+        return next;
+      });
+    },
+    [draft]
+  );
 
   const saveMut = useMutation({
-    mutationFn: async (payload) => {
-      if (isEdit) {
-        return propertiesApi.update(id, { ...payload, version });
+    mutationFn: async ({ targetStatus, overrideReason = '' }) => {
+      const settled = await draft.beforeManualSave();
+      const targetId = settled.targetId;
+      const payload = buildPropertyPayload(formRef.current, targetStatus, overrideReason);
+      if (targetId) {
+        return propertiesApi.update(targetId, { ...payload, version: settled.version });
       }
       return propertiesApi.create(payload);
     },
     onSuccess: async (saved) => {
+      draft.handleManualSaveSuccess(saved);
+      setVersion(saved.version);
+      setLoadedRecordStatus(saved.recordStatus);
       queryClient.invalidateQueries({ queryKey: ['properties'] });
-      queryClient.invalidateQueries({ queryKey: ['property', id] });
+      queryClient.invalidateQueries({ queryKey: ['property', saved.id] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
 
-      if (!isEdit && returnProposalId) {
+      if (!isEdit && returnProposalId && saved.recordStatus === 'ACTIVE') {
         try {
           await proposalsApi.linkProperty(returnProposalId, { propertyId: saved.id });
           toast.success(`Property ${saved.propertyNumber} registered and linked to proposal.`);
@@ -224,23 +393,33 @@ export function PropertyFormPage() {
     },
   });
 
-  const buildCleanPayload = (targetStatus, overrideReason = '') => ({
-    ...form,
-    propertyTypeId: form.propertyTypeId || null,
-    landUseId: form.landUseId || null,
-    reference: form.reference?.name?.trim() ? form.reference : null,
-    owners: form.owners.filter((o) => o.name?.trim()),
-    recordStatus: targetStatus,
-    duplicateOverrideReason: overrideReason || form.duplicateOverrideReason,
-  });
-
   const handleSave = async (targetStatus) => {
-    if (targetStatus === 'ACTIVE' && !isEdit) {
+    if (targetStatus === 'ACTIVE') {
+      for (let i = 0; i < (form.owners || []).length; i++) {
+        const mob = validateIndianMobile(form.owners[i]?.mobile || '');
+        if (form.owners[i]?.mobile && !mob.valid) {
+          draft.goToStep(1);
+          document.getElementById('sec-b')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          toast.error(`Owner #${i + 1} mobile: ${mob.message}`);
+          return;
+        }
+      }
+      if (form.reference?.mobile) {
+        const refMob = validateIndianMobile(form.reference.mobile);
+        if (!refMob.valid) {
+          draft.goToStep(2);
+          document.getElementById('sec-c')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          toast.error(`Reference mobile: ${refMob.message}`);
+          return;
+        }
+      }
+    }
+
+    if (targetStatus === 'ACTIVE' && !effectiveTargetId) {
       try {
         const candidates = await propertiesApi.duplicateCheck({
           parcels: form.parcels,
           owners: form.owners,
-          location: form.location,
         });
         if (candidates.length > 0 && !form.duplicateOverrideReason) {
           setDupCandidates(candidates);
@@ -251,74 +430,56 @@ export function PropertyFormPage() {
         // Proceed if duplicate check fails transiently
       }
     }
-    saveMut.mutate(buildCleanPayload(targetStatus));
+    saveMut.mutate({ targetStatus });
   };
 
-  if (isEdit && loadingProp) return <LoadingSkeleton rows={10} />;
-
-  const renderValuationBlock = (key, label, tooltip = '') => {
-    const val = form.valuations[key] || EMPTY_VALUATION;
-    const setVal = (patch) =>
-      setForm((f) => ({
-        ...f,
-        valuations: { ...f.valuations, [key]: { ...val, ...patch } },
-      }));
-
-    return (
-      <div className="p-4 rounded-xl border border-line bg-surface-secondary space-y-3">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div className="md:col-span-2">
-            <CurrencyInput
-              label={label}
-              value={val.amount}
-              onChange={(amount) => setVal({ amount })}
-              tooltip={tooltip}
-            />
-          </div>
-          <Select
-            label="Valuation Basis"
-            value={val.basis || 'NOT_CONFIRMED'}
-            onChange={(e) => setVal({ basis: e.target.value })}
-            options={VALUATION_BASIS_OPTIONS}
-          />
-          <Select
-            label="Unit (If Rate per Unit)"
-            disabled={val.basis !== 'RATE_PER_UNIT'}
-            value={val.unit || ''}
-            placeholder="Select unit"
-            onChange={(e) => setVal({ unit: e.target.value })}
-            options={EXTENT_UNIT_OPTIONS}
-          />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <Input
-            label="Valuation Date (If Supplied)"
-            type="date"
-            value={val.valuationDate || ''}
-            onChange={(e) => setVal({ valuationDate: e.target.value })}
-          />
-          <Input
-            label="Source / Remarks"
-            value={val.sourceRemarks || ''}
-            onChange={(e) => setVal({ sourceRemarks: e.target.value })}
-            placeholder="Source of figure or remarks"
-          />
-        </div>
-      </div>
-    );
+  const handleDiscardDraft = async () => {
+    try {
+      await draft.discardDraft();
+      setDiscardOpen(false);
+      hydratedRecordIdRef.current = null;
+      setLoadedRecordStatus(null);
+      setVersion(1);
+      setForm(INITIAL_FORM);
+      queryClient.invalidateQueries({ queryKey: ['properties'] });
+      toast.success('Unfinished draft discarded.');
+      if (isEdit) {
+        navigate('/properties/new', { replace: true });
+      }
+    } catch (err) {
+      toast.error(extractApiError(err, 'Unable to discard draft.'));
+    }
   };
+
+  if (Boolean(fetchTargetId) && loadingProp) return <LoadingSkeleton rows={10} />;
+
+  const canDiscardDraft =
+    draft.canAutoSave && Boolean(effectiveTargetId || draft.saveState === 'saved');
+
+  const stepperSections = SECTIONS.map((s, idx) => ({
+    ...s,
+    completed: isHydratingRecord
+      ? Boolean(draft.persistedCompleted[idx])
+      : Boolean(liveStepCompletion[idx]),
+  }));
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={isEdit ? `Edit Property ${existing?.propertyNumber || ''}` : 'Register Property'}
-        subtitle="Preserves all fields from the RPRG Property Detail form. Save as Draft anytime."
+        subtitle="Contains strictly the fields from the RPRG Property Detail sheet. Save as Draft anytime."
         breadcrumbs={[
           { label: 'Properties', to: '/properties' },
           { label: isEdit ? existing?.propertyNumber || 'Edit' : 'Register Property' },
         ]}
         actions={
           <>
+            {canDiscardDraft && (
+              <Button variant="ghost" onClick={() => setDiscardOpen(true)}>
+                <Trash2 className="w-4 h-4 text-danger" />
+                Discard Draft
+              </Button>
+            )}
             <Button variant="secondary" onClick={() => navigate(-1)}>
               Cancel
             </Button>
@@ -337,148 +498,110 @@ export function PropertyFormPage() {
         }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
-        {/* Persistent Section Navigation */}
-        <aside className="lg:sticky lg:top-20 bg-surface border border-line rounded-xl p-3 space-y-1">
-          <p className="px-2.5 py-1 text-[12px] font-bold text-ink-muted">
-            Form Sections
-          </p>
-          {SECTIONS.map((s) => (
-            <a
-              key={s.id}
-              href={`#${s.id}`}
-              onClick={() => setActiveSection(s.id)}
-              className={`block px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                activeSection === s.id
-                  ? 'bg-accent/10 text-accent dark:bg-surface-selected dark:text-ink-primary'
-                  : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
-              }`}
-            >
-              {s.label}
-            </a>
-          ))}
-        </aside>
+      <FormStepper
+        eyebrow="PROPERTY REGISTRATION"
+        stepUnit="Section"
+        steps={stepperSections}
+        currentStep={activeSectionIdx}
+        onStepSelect={(idx, sec) => {
+          draft.goToStep(idx);
+          document.getElementById(sec.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+        statusSlot={
+          <DraftStatusIndicator
+            saveState={draft.saveState}
+            saveError={draft.saveError}
+            onRetry={draft.retryAutoSave}
+          />
+        }
+      />
 
-        {/* Form Body */}
-        <div className="lg:col-span-3 space-y-6">
+      <div className="space-y-6">
           {/* Section A */}
-          <section id="sec-a" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <h2 className="section-title text-ink-primary">
-              Section A — Basic Property Record Information
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Input
-                label="Property Reference Number"
-                disabled
-                value={isEdit ? existing?.propertyNumber : 'Auto-generated (RPRG/PD/YYYY/NNNN)'}
-              />
+          <section id="sec-a" onFocus={() => draft.goToStep(0)} className="scroll-mt-24 bg-surface border border-line rounded-xl p-6 space-y-4">
+            <h2 className="section-title text-ink-primary">Section A — Date</h2>
+            <div className="max-w-xs">
               <Input
                 label="Date"
                 type="date"
                 value={form.propertyDate}
-                onChange={(e) => setForm((f) => ({ ...f, propertyDate: e.target.value }))}
-              />
-              <Select
-                label="Property Type (Additional Configurable Field)"
-                placeholder="Select Property Type"
-                value={form.propertyTypeId}
-                onChange={(e) => setForm((f) => ({ ...f, propertyTypeId: e.target.value }))}
-                options={propTypes.map((p) => ({ value: p._id, label: p.label }))}
+                onChange={(e) => updateForm((f) => ({ ...f, propertyDate: e.target.value }))}
               />
             </div>
-            <Input
-              label="Property Details / Descriptive Name"
-              required
-              value={form.description}
-              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              placeholder="e.g. Agricultural Land at Mokila Village / Commercial Plot at Madhapur"
-            />
           </section>
 
           {/* Section B */}
-          <section id="sec-b" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <h2 className="section-title text-ink-primary">Section B — Owner Details</h2>
+          <section id="sec-b" onFocus={() => draft.goToStep(1)} className="scroll-mt-24 bg-surface border border-line rounded-xl p-6 space-y-4">
+            <h2 className="section-title text-ink-primary">
+              Section B — Owner / Contact No. / Email ID / Address
+            </h2>
             <OwnerFields
               owners={form.owners}
-              onChange={(owners) => setForm((f) => ({ ...f, owners }))}
+              onChange={(owners) => updateForm((f) => ({ ...f, owners }))}
             />
           </section>
 
           {/* Section C */}
-          <section id="sec-c" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <div>
-              <h2 className="section-title text-ink-primary">Section C — Reference Details</h2>
-              <p className="text-xs text-ink-secondary">
-                Person who introduced or referred the property information (distinct from property owner).
-              </p>
-            </div>
+          <section id="sec-c" onFocus={() => draft.goToStep(2)} className="scroll-mt-24 bg-surface border border-line rounded-xl p-6 space-y-4">
+            <h2 className="section-title text-ink-primary">
+              Section C — Reference Name / Contact No. / Email ID / Address
+            </h2>
             <PartyFields
               value={form.reference}
-              onChange={(reference) => setForm((f) => ({ ...f, reference }))}
+              onChange={(reference) => updateForm((f) => ({ ...f, reference }))}
             />
           </section>
 
           {/* Section D */}
-          <section id="sec-d" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <div>
-              <h2 className="section-title text-ink-primary">
-                Section D — Land and Survey Details
-              </h2>
-              <p className="text-xs text-ink-secondary">
-                Preserves subdivisions such as 125/2A exactly as entered. State is required for hierarchical dropdowns.
-              </p>
-            </div>
+          <section id="sec-d" onFocus={() => draft.goToStep(3)} className="scroll-mt-24 bg-surface border border-line rounded-xl p-6 space-y-4">
+            <h2 className="section-title text-ink-primary">
+              Section D — Property Details, Extent, Sy. No., Village, Mandal/Taluq &amp; District
+            </h2>
             <SurveyParcelTable
               parcels={form.parcels}
-              onChange={(parcels) => setForm((f) => ({ ...f, parcels }))}
+              onChange={(parcels) => updateForm((f) => ({ ...f, parcels }))}
             />
           </section>
 
           {/* Section E */}
-          <section id="sec-e" className="bg-surface border border-line rounded-xl p-6 space-y-4">
+          <section id="sec-e" onFocus={() => draft.goToStep(4)} className="scroll-mt-24 bg-surface border border-line rounded-xl p-6 space-y-4">
             <h2 className="section-title text-ink-primary">
-              Section E — Title and Transaction Details
+              Section E — Title, Sale / Dev. / Others &amp; Nature of Land use / zone
             </h2>
             <Textarea
-              label="Title (Supplied Ownership / Title Information)"
+              label="Title"
               rows={3}
               value={form.titleDetails}
-              onChange={(e) => setForm((f) => ({ ...f, titleDetails: e.target.value }))}
-              placeholder="Record title deeds, link documents, or pattadar passbook details supplied..."
-              hint="Recorded information only — does not certify legal ownership."
+              onChange={(e) => updateForm((f) => ({ ...f, titleDetails: e.target.value }))}
+              placeholder="Title details..."
             />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Select
                 label="Sale / Dev. / Others"
-                placeholder="Select transaction type"
+                placeholder="Select option"
                 value={form.transactionType}
-                onChange={(e) => setForm((f) => ({ ...f, transactionType: e.target.value }))}
+                onChange={(e) => updateForm((f) => ({ ...f, transactionType: e.target.value }))}
                 options={TRANSACTION_TYPE_OPTIONS}
               />
               <Select
                 label="Nature of Land use / zone"
                 placeholder="Select land use / zone"
                 value={form.landUseId}
-                onChange={(e) => setForm((f) => ({ ...f, landUseId: e.target.value }))}
+                onChange={(e) => updateForm((f) => ({ ...f, landUseId: e.target.value }))}
                 options={landUses.map((l) => ({ value: l._id, label: l.label }))}
               />
             </div>
             {form.transactionType === 'OTHERS' && (
               <Input
-                label="Transaction Type (Others — Specify)"
+                label="Others — Specify"
                 value={form.transactionOtherDetails}
-                onChange={(e) => setForm((f) => ({ ...f, transactionOtherDetails: e.target.value }))}
+                onChange={(e) => updateForm((f) => ({ ...f, transactionOtherDetails: e.target.value }))}
               />
             )}
-            <Input
-              label="Land Use / Zoning Notes"
-              value={form.landUseNotes}
-              onChange={(e) => setForm((f) => ({ ...f, landUseNotes: e.target.value }))}
-            />
           </section>
 
           {/* Section F */}
-          <section id="sec-f" className="bg-surface border border-line rounded-xl p-6 space-y-4">
+          <section id="sec-f" onFocus={() => draft.goToStep(5)} className="scroll-mt-24 bg-surface border border-line rounded-xl p-6 space-y-4">
             <h2 className="section-title text-ink-primary">
               Section F — Any Third Party Agreements
             </h2>
@@ -486,267 +609,111 @@ export function PropertyFormPage() {
               label="Any Third Party Agreements"
               value={form.thirdPartyAgreements.status}
               onChange={(status) =>
-                setForm((f) => ({
+                updateForm((f) => ({
                   ...f,
-                  thirdPartyAgreements: { ...f.thirdPartyAgreements, status },
+                  thirdPartyAgreements: { status, entries: [] },
                 }))
               }
             />
-            {form.thirdPartyAgreements.entries.map((entry, idx) => (
-              <div key={idx} className="p-4 rounded-xl border border-line bg-surface-secondary space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs font-semibold text-ink-secondary">Agreement #{idx + 1}</span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      setForm((f) => ({
-                        ...f,
-                        thirdPartyAgreements: {
-                          ...f.thirdPartyAgreements,
-                          entries: f.thirdPartyAgreements.entries.filter((_, i) => i !== idx),
-                        },
-                      }))
-                    }
-                  >
-                    <Trash2 className="w-3.5 h-3.5 text-danger" />
-                  </Button>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <Input
-                    label="Other Party Name"
-                    value={entry.otherPartyName || ''}
-                    onChange={(e) => {
-                      const next = [...form.thirdPartyAgreements.entries];
-                      next[idx] = { ...entry, otherPartyName: e.target.value };
-                      setForm((f) => ({ ...f, thirdPartyAgreements: { ...f.thirdPartyAgreements, entries: next } }));
-                    }}
-                  />
-                  <Input
-                    label="Reference Number"
-                    value={entry.referenceNumber || ''}
-                    onChange={(e) => {
-                      const next = [...form.thirdPartyAgreements.entries];
-                      next[idx] = { ...entry, referenceNumber: e.target.value };
-                      setForm((f) => ({ ...f, thirdPartyAgreements: { ...f.thirdPartyAgreements, entries: next } }));
-                    }}
-                  />
-                  <Input
-                    label="Agreement Date"
-                    type="date"
-                    value={toDateInputValue(entry.agreementDate)}
-                    onChange={(e) => {
-                      const next = [...form.thirdPartyAgreements.entries];
-                      next[idx] = { ...entry, agreementDate: e.target.value };
-                      setForm((f) => ({ ...f, thirdPartyAgreements: { ...f.thirdPartyAgreements, entries: next } }));
-                    }}
-                  />
-                </div>
-                <Input
-                  label="Agreement Description & Remarks"
-                  value={entry.agreementDescription || ''}
-                  onChange={(e) => {
-                    const next = [...form.thirdPartyAgreements.entries];
-                    next[idx] = { ...entry, agreementDescription: e.target.value };
-                    setForm((f) => ({ ...f, thirdPartyAgreements: { ...f.thirdPartyAgreements, entries: next } }));
-                  }}
-                />
-              </div>
-            ))}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() =>
-                setForm((f) => ({
-                  ...f,
-                  thirdPartyAgreements: {
-                    ...f.thirdPartyAgreements,
-                    entries: [
-                      ...f.thirdPartyAgreements.entries,
-                      { otherPartyName: '', referenceNumber: '', agreementDate: '', agreementDescription: '', remarks: '' },
-                    ],
-                  },
-                }))
-              }
-            >
-              <Plus className="w-4 h-4" />
-              Add Third-Party Agreement Entry
-            </Button>
           </section>
 
           {/* Section G */}
-          <section id="sec-g" className="bg-surface border border-line rounded-xl p-6 space-y-4">
+          <section id="sec-g" onFocus={() => draft.goToStep(6)} className="scroll-mt-24 bg-surface border border-line rounded-xl p-6 space-y-4">
             <h2 className="section-title text-ink-primary">Section G — Court Cases</h2>
             <DocumentStatusSelector
               label="Court Cases"
               value={form.courtCases.status}
               onChange={(status) =>
-                setForm((f) => ({
+                updateForm((f) => ({
                   ...f,
-                  courtCases: { ...f.courtCases, status },
+                  courtCases: { status, entries: [] },
                 }))
               }
             />
-            {form.courtCases.entries.map((entry, idx) => (
-              <div key={idx} className="p-4 rounded-xl border border-line bg-surface-secondary space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs font-semibold text-ink-secondary">Court Case #{idx + 1}</span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      setForm((f) => ({
-                        ...f,
-                        courtCases: {
-                          ...f.courtCases,
-                          entries: f.courtCases.entries.filter((_, i) => i !== idx),
-                        },
-                      }))
-                    }
-                  >
-                    <Trash2 className="w-3.5 h-3.5 text-danger" />
-                  </Button>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <Input
-                    label="Case Number"
-                    value={entry.caseNumber || ''}
-                    onChange={(e) => {
-                      const next = [...form.courtCases.entries];
-                      next[idx] = { ...entry, caseNumber: e.target.value };
-                      setForm((f) => ({ ...f, courtCases: { ...f.courtCases, entries: next } }));
-                    }}
-                  />
-                  <Input
-                    label="Court Name"
-                    value={entry.courtName || ''}
-                    onChange={(e) => {
-                      const next = [...form.courtCases.entries];
-                      next[idx] = { ...entry, courtName: e.target.value };
-                      setForm((f) => ({ ...f, courtCases: { ...f.courtCases, entries: next } }));
-                    }}
-                  />
-                  <Input
-                    label="Recorded Case Status"
-                    value={entry.recordedCaseStatus || ''}
-                    onChange={(e) => {
-                      const next = [...form.courtCases.entries];
-                      next[idx] = { ...entry, recordedCaseStatus: e.target.value };
-                      setForm((f) => ({ ...f, courtCases: { ...f.courtCases, entries: next } }));
-                    }}
-                  />
-                </div>
-                <Input
-                  label="Case Description & Remarks"
-                  value={entry.caseDescription || ''}
-                  onChange={(e) => {
-                    const next = [...form.courtCases.entries];
-                    next[idx] = { ...entry, caseDescription: e.target.value };
-                    setForm((f) => ({ ...f, courtCases: { ...f.courtCases, entries: next } }));
-                  }}
-                />
-              </div>
-            ))}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() =>
-                setForm((f) => ({
-                  ...f,
-                  courtCases: {
-                    ...f.courtCases,
-                    entries: [
-                      ...f.courtCases.entries,
-                      { caseNumber: '', courtName: '', recordedCaseStatus: '', caseDescription: '', remarks: '' },
-                    ],
-                  },
-                }))
-              }
-            >
-              <Plus className="w-4 h-4" />
-              Add Court Case Entry
-            </Button>
           </section>
 
           {/* Section H */}
-          <section id="sec-h" className="bg-surface border border-line rounded-xl p-6 space-y-4">
+          <section id="sec-h" onFocus={() => draft.goToStep(7)} className="scroll-mt-24 bg-surface border border-line rounded-xl p-6 space-y-4">
             <h2 className="section-title text-ink-primary">Section H — Property Valuation</h2>
-            <p className="text-xs text-ink-secondary">
-              Manually recorded values only. Unknown values remain blank and are never converted to ₹0.
-            </p>
-            {renderValuationBlock('ownerRate', 'Owner Rate')}
-            {renderValuationBlock(
-              'cardValue',
-              'Card Value',
-              'Card Value is a client-defined property value. Confirm the intended basis before recording this amount.'
-            )}
-            {renderValuationBlock('marketValue', 'Market Value')}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <CurrencyInput
+                label="Owner Rate"
+                value={form.valuations.ownerRate.amount}
+                onChange={(amount) =>
+                  updateForm((f) => ({
+                    ...f,
+                    valuations: { ...f.valuations, ownerRate: { amount } },
+                  }))
+                }
+              />
+              <CurrencyInput
+                label="Card Value"
+                value={form.valuations.cardValue.amount}
+                onChange={(amount) =>
+                  updateForm((f) => ({
+                    ...f,
+                    valuations: { ...f.valuations, cardValue: { amount } },
+                  }))
+                }
+              />
+              <CurrencyInput
+                label="Market Value"
+                value={form.valuations.marketValue.amount}
+                onChange={(amount) =>
+                  updateForm((f) => ({
+                    ...f,
+                    valuations: { ...f.valuations, marketValue: { amount } },
+                  }))
+                }
+              />
+            </div>
           </section>
 
           {/* Section I */}
-          <section id="sec-i" className="bg-surface border border-line rounded-xl p-6 space-y-4">
+          <section id="sec-i" onFocus={() => draft.goToStep(8)} className="scroll-mt-24 bg-surface border border-line rounded-xl p-6 space-y-4">
             <h2 className="section-title text-ink-primary">
-              Section I — Other Issues and General Notes
+              Section I — Any Other Issues &amp; General Notes
             </h2>
-            <DocumentStatusSelector
-              label="Any Other Issues (Status)"
-              value={form.otherIssuesStatus}
-              onChange={(otherIssuesStatus) => setForm((f) => ({ ...f, otherIssuesStatus }))}
-            />
-            <Textarea
-              label="Any Other Issues (Details)"
-              rows={3}
+            <Input
+              label="Any Other Issues"
               value={form.otherIssues}
-              onChange={(e) => setForm((f) => ({ ...f, otherIssues: e.target.value }))}
+              onChange={(e) => updateForm((f) => ({ ...f, otherIssues: e.target.value }))}
+              placeholder="Specify any other issues or leave blank"
             />
             <Textarea
               label="General Notes"
               rows={5}
               value={form.generalNotes}
-              onChange={(e) => setForm((f) => ({ ...f, generalNotes: e.target.value }))}
-              placeholder="Substantial notes regarding property inspection, access road, boundaries, etc."
+              onChange={(e) => updateForm((f) => ({ ...f, generalNotes: e.target.value }))}
+              placeholder="General notes..."
             />
           </section>
 
           {/* Section J */}
-          <section id="sec-j" className="bg-surface border border-line rounded-xl p-6 space-y-4">
+          <section id="sec-j" onFocus={() => draft.goToStep(9)} className="scroll-mt-24 bg-surface border border-line rounded-xl p-6 space-y-4">
             <h2 className="section-title text-ink-primary">
               Section J — Land Mark Of Property
             </h2>
             <Input
               label="Land Mark Of Property"
               value={form.landmark}
-              onChange={(e) => setForm((f) => ({ ...f, landmark: e.target.value }))}
-              placeholder="Nearby identifiable landmarks, approach roads, or junctions"
+              onChange={(e) => updateForm((f) => ({ ...f, landmark: e.target.value }))}
+              placeholder="Nearby landmarks or approach road"
             />
           </section>
 
-          {/* Section K */}
-          <section id="sec-k" className="bg-surface border border-line rounded-xl p-6 space-y-4">
-            <h2 className="section-title text-ink-primary">Section K — Map and Location</h2>
-            <MapPicker
-              latitude={form.location?.coordinates?.[1] ?? null}
-              longitude={form.location?.coordinates?.[0] ?? null}
-              landmark={form.landmark}
-              onChange={({ latitude, longitude }) =>
-                setForm((f) => ({
-                  ...f,
-                  location: { type: 'Point', coordinates: [longitude, latitude] },
-                }))
-              }
-            />
-          </section>
-
-          {/* Section M — Review */}
-          <section id="sec-m" className="bg-surface border border-line rounded-xl p-6 space-y-4">
+          {/* Section K — Review */}
+          <section id="sec-k" onFocus={() => draft.goToStep(10)} className="scroll-mt-24 bg-surface border border-line rounded-xl p-6 space-y-4">
             <h2 className="section-title text-ink-primary flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-success" />
-              Section M — Final Review &amp; Submit
+              Section K — Review &amp; Save
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-surface-secondary p-4 rounded-xl border border-line">
               <div>
-                <span className="text-ink-muted text-xs block">Description</span>
-                <span className="font-medium">{form.description || 'Not provided'}</span>
+                <span className="text-ink-muted text-xs block">Property Details</span>
+                <span className="font-medium">
+                  {form.parcels?.[0]?.propertyDetails || 'Not provided'}
+                </span>
               </div>
               <div>
                 <span className="text-ink-muted text-xs block">Owners</span>
@@ -755,13 +722,13 @@ export function PropertyFormPage() {
                 </span>
               </div>
               <div>
-                <span className="text-ink-muted text-xs block">Survey Numbers</span>
+                <span className="text-ink-muted text-xs block">Sy. No.</span>
                 <span className="font-medium">
                   {form.parcels.map((p) => p.surveyNumber).filter(Boolean).join(', ') || 'None'}
                 </span>
               </div>
               <div>
-                <span className="text-ink-muted text-xs block">Valuations (Owner / Card / Market)</span>
+                <span className="text-ink-muted text-xs block">Owner Rate / Card Value / Market Value</span>
                 <span className="font-medium tabular-nums">
                   {formatINR(form.valuations.ownerRate.amount)} /{' '}
                   {formatINR(form.valuations.cardValue.amount)} /{' '}
@@ -786,7 +753,6 @@ export function PropertyFormPage() {
               </Button>
             </div>
           </section>
-        </div>
       </div>
 
       <DuplicateDetectionDialog
@@ -805,11 +771,20 @@ export function PropertyFormPage() {
         onContinueNew={(reason) => {
           setDupOpen(false);
           setForm((f) => ({ ...f, duplicateOverrideReason: reason }));
-          saveMut.mutate(buildCleanPayload('ACTIVE', reason));
+          saveMut.mutate({ targetStatus: 'ACTIVE', overrideReason: reason });
         }}
       />
 
-      {/* HTTP 409 Conflict Dialog */}
+      <ConfirmationDialog
+        open={discardOpen}
+        onClose={() => setDiscardOpen(false)}
+        onConfirm={handleDiscardDraft}
+        title="Discard Unfinished Draft?"
+        message="This will delete the unfinished property draft and clear your saved progress. This cannot be undone."
+        confirmLabel="Discard Draft"
+        loading={draft.discarding}
+      />
+
       <Dialog
         open={Boolean(conflictInfo)}
         onClose={() => setConflictInfo(null)}
@@ -831,7 +806,8 @@ export function PropertyFormPage() {
             <Button
               onClick={async () => {
                 setConflictInfo(null);
-                await queryClient.invalidateQueries({ queryKey: ['property', id] });
+                hydratedRecordIdRef.current = null;
+                await queryClient.invalidateQueries({ queryKey: ['property', fetchTargetId] });
               }}
             >
               Reload Current Record

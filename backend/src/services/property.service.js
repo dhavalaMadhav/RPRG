@@ -20,9 +20,10 @@ import {
   escapeRegex,
   phoneticNormalizeIndianName,
 } from '../utils/normalize.js';
-import { AUDIT_ACTIONS, INFORMATION_STATUS, VALUATION_BASIS } from '../constants/index.js';
+import { AUDIT_ACTIONS, INFORMATION_STATUS, ROLES, VALUATION_BASIS } from '../constants/index.js';
 import {
   ConflictError,
+  ForbiddenError,
   NotFoundError,
   BadRequestError,
   ValidationError,
@@ -140,6 +141,7 @@ export async function createProperty(payload, actor, req) {
   }
 
   return runInTransaction(async (session) => {
+    const isDraft = payload.recordStatus === 'DRAFT';
     const propertyNumber = await generateNextNumber('RPRG/PD', { session });
 
     const ownerDocs = [];
@@ -147,7 +149,7 @@ export async function createProperty(payload, actor, req) {
     const ownerSearchMobiles = [];
 
     for (const ownerInput of payload.owners || []) {
-      const party = await upsertOrCreateParty(ownerInput, actor.id, session);
+      const party = await upsertOrCreateParty(ownerInput, actor.id, session, { strictMobile: !isDraft });
       if (party) {
         ownerDocs.push({
           partyId: party._id,
@@ -159,7 +161,7 @@ export async function createProperty(payload, actor, req) {
     }
 
     const refParty = payload.reference
-      ? await upsertOrCreateParty(payload.reference, actor.id, session)
+      ? await upsertOrCreateParty(payload.reference, actor.id, session, { strictMobile: !isDraft })
       : null;
 
     const parcels = await resolveParcels(payload.parcels || []);
@@ -452,6 +454,7 @@ export async function updateProperty(id, payload, actor, req) {
     }
 
     const previousSnapshot = existing.toObject();
+    const isDraft = (payload.recordStatus || existing.recordStatus) === 'DRAFT';
 
     const updateSet = {
       updatedBy: actor.id,
@@ -473,7 +476,7 @@ export async function updateProperty(id, payload, actor, req) {
       const ownerSearchNames = [];
       const ownerSearchMobiles = [];
       for (const ownerInput of payload.owners) {
-        const party = await upsertOrCreateParty(ownerInput, actor.id, session);
+        const party = await upsertOrCreateParty(ownerInput, actor.id, session, { strictMobile: !isDraft });
         if (party) {
           ownerDocs.push({
             partyId: party._id,
@@ -490,7 +493,7 @@ export async function updateProperty(id, payload, actor, req) {
 
     if (payload.reference !== undefined) {
       const refParty = payload.reference
-        ? await upsertOrCreateParty(payload.reference, actor.id, session)
+        ? await upsertOrCreateParty(payload.reference, actor.id, session, { strictMobile: !isDraft })
         : null;
       updateSet.referencePartyId = refParty?._id || null;
       updateSet.referenceSearchName = refParty?.normalizedName || '';
@@ -749,6 +752,42 @@ export async function archiveProperty(id, { reason }, actor, req) {
   });
 
   return serializeProperty(existing);
+}
+
+/**
+ * Discards an unfinished DRAFT property registration (creator or Super Admin only).
+ * Strictly refuses to discard submitted ACTIVE records.
+ */
+export async function discardPropertyDraft(id, actor, req) {
+  const existing = await Property.findOne({ _id: id, deletedAt: null });
+  if (!existing) throw new NotFoundError('Draft property not found.');
+
+  if (existing.recordStatus !== 'DRAFT') {
+    throw new ForbiddenError('Only unfinished drafts can be discarded.');
+  }
+
+  const isCreator = existing.createdBy && String(existing.createdBy) === String(actor.id);
+  if (!isCreator && actor.role !== ROLES.SUPER_ADMIN) {
+    throw new ForbiddenError('Only the draft creator or an administrator can discard this draft.');
+  }
+
+  existing.deletedAt = new Date();
+  existing.deletedBy = actor.id;
+  existing.deletionReason = 'Unfinished draft discarded by user';
+  existing.updatedBy = actor.id;
+  await existing.save();
+
+  await recordAuditEvent({
+    actor,
+    action: AUDIT_ACTIONS.ARCHIVE,
+    resourceType: 'PROPERTY',
+    resourceId: existing._id,
+    resourceNumber: existing.propertyNumber,
+    description: `Discarded unfinished property draft ${existing.propertyNumber}`,
+    req,
+  });
+
+  return { discarded: true, id: String(existing._id) };
 }
 
 export async function restoreProperty(id, actor, req) {

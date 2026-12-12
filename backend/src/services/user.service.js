@@ -5,10 +5,12 @@ import { recordAuditEvent } from './audit.service.js';
 import { sendMail } from './mailer.service.js';
 import { AUDIT_ACTIONS, ROLES, ALL_PERMISSIONS } from '../constants/index.js';
 import { getEnv } from '../config/env.js';
+import { normalizeIndianMobile, validateIndianMobile } from '../utils/indianValidators.js';
 import {
   BadRequestError,
   ConflictError,
   NotFoundError,
+  ValidationError,
 } from '../utils/errors.js';
 
 function sanitizeUser(u) {
@@ -37,10 +39,12 @@ export async function listUsers({ search = '', role, isActive, page = 1, limit =
   if (isActive !== undefined && isActive !== '') filter.isActive = isActive === 'true' || isActive === true;
   if (search) {
     const safe = String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const normMob = normalizeIndianMobile(search);
     filter.$or = [
       { fullName: { $regex: safe, $options: 'i' } },
       { normalizedEmail: { $regex: safe, $options: 'i' } },
       { mobile: { $regex: safe, $options: 'i' } },
+      ...(normMob ? [{ mobile: { $regex: normMob, $options: 'i' } }] : []),
     ];
   }
   const skip = (page - 1) * limit;
@@ -73,12 +77,21 @@ export async function createUser({ fullName, email, mobile = '', role, temporary
     initialSecret = `${generateRefreshToken().slice(0, 16)}A1!`;
   }
 
+  let normalizedMobile = '';
+  if (String(mobile || '').trim()) {
+    const mobileCheck = validateIndianMobile(mobile);
+    if (!mobileCheck.valid) {
+      throw new ValidationError(mobileCheck.message);
+    }
+    normalizedMobile = mobileCheck.normalized;
+  }
+
   const passwordHash = await hashPassword(initialSecret);
   const user = await User.create({
     fullName: String(fullName).trim(),
     email: normalizedEmail,
     normalizedEmail,
-    mobile: String(mobile).trim(),
+    mobile: normalizedMobile,
     role,
     branchCode,
     isActive: Boolean(isActive),
@@ -148,7 +161,18 @@ export async function updateUser(id, updates, actor, req) {
   const roleChanged = updates.role !== undefined && updates.role !== user.role;
 
   if (updates.fullName !== undefined) user.fullName = String(updates.fullName).trim();
-  if (updates.mobile !== undefined) user.mobile = String(updates.mobile).trim();
+  if (updates.mobile !== undefined) {
+    const trimmed = String(updates.mobile || '').trim();
+    if (trimmed) {
+      const mobileCheck = validateIndianMobile(trimmed);
+      if (!mobileCheck.valid) {
+        throw new ValidationError(mobileCheck.message);
+      }
+      user.mobile = mobileCheck.normalized;
+    } else {
+      user.mobile = '';
+    }
+  }
   if (updates.role !== undefined) user.role = updates.role;
   if (updates.dataScope !== undefined) user.dataScope = updates.dataScope;
   if (updates.branchCode !== undefined) user.branchCode = String(updates.branchCode).trim();

@@ -265,7 +265,7 @@ describe('RPRG Portal End-to-End Business, Security, Concurrency, Media & Report
           { partyRole: 'APPLICANT', partyLabel: 'Applicant', yearLabel: '2025-26', status: 'YES', yearClassification: 'FINANCIAL_YEAR' },
           { partyRole: 'APPLICANT', partyLabel: 'Applicant', yearLabel: '2023-24', status: 'YES', yearClassification: 'FINANCIAL_YEAR' },
         ],
-        gstRecords: [{ applicability: 'APPLICABLE', registrationStatus: 'YES', gstin: '36AABCT9999K1Z5' }],
+        gstRecords: [{ applicability: 'APPLICABLE', registrationStatus: 'YES', gstin: '36AABCT9999K1ZC' }],
         loanTypeLabel: 'Project Funding',
         requestedLoanAmount: '15000000',
         existingLoans: [

@@ -1,13 +1,24 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, renderHook, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { CurrencyInput } from '../src/components/ui/CurrencyInput.jsx';
 import { StatusBadge } from '../src/components/ui/StatusBadge.jsx';
 import { ITRMatrix } from '../src/components/forms/ITRMatrix.jsx';
 import { KYCMatrix } from '../src/components/forms/KYCMatrix.jsx';
+import { FormStepper } from '../src/components/shared/FormStepper.jsx';
+import { DraftStatusIndicator } from '../src/components/shared/DraftStatusIndicator.jsx';
 import { BrandLogo } from '../src/components/shared/BrandLogo.jsx';
 import { LandingPage } from '../src/features/landing/LandingPage.jsx';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
+import { extractPanFromText, validatePanImageFile } from '../src/utils/panOcr.js';
+import { validateGstin, validateIndianMobile, validatePan } from '../src/utils/indianValidators.js';
+import {
+  buildFormProgressKey,
+  loadFormProgress,
+  saveFormProgress,
+  clearFormProgress,
+} from '../src/utils/formProgress.js';
+import { useFormDraftProgress } from '../src/hooks/useFormDraftProgress.js';
 
 describe('Frontend Component Tests', () => {
   it('CurrencyInput formats Indian INR preview and never defaults empty to 0', () => {
@@ -54,19 +65,170 @@ describe('Frontend Component Tests', () => {
     );
   });
 
-  it('KYCMatrix prevents Firm/Company Aadhaar entry', () => {
+  it('KYCMatrix validates PAN uppercase + category, enforces 4-digit Aadhaar, and offers local PAN Upload', () => {
+    const onChange = vi.fn();
     render(
       <ToastProvider>
         <KYCMatrix
           records={[
-            { partyRole: 'APPLICANT', partyLabel: 'Applicant', panStatus: 'YES', aadhaarStatus: 'YES' },
+            {
+              partyRole: 'APPLICANT',
+              partyLabel: 'Applicant',
+              panStatus: 'YES',
+              panNumber: 'abcpp1234f',
+              aadhaarStatus: 'YES',
+              aadhaarNumber: '9012',
+            },
             { partyRole: 'FIRM_COMPANY', partyLabel: 'Firm / Company', panStatus: 'YES' },
           ]}
-          onChange={() => {}}
+          onChange={onChange}
         />
       </ToastProvider>
     );
     expect(screen.getByText('Applicable to individuals only')).toBeInTheDocument();
+    expect(screen.getByText(/Valid PAN format/)).toBeInTheDocument();
+    expect(screen.getByText('Valid Aadhaar last 4 digits')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Upload/i })).toHaveLength(2);
+  });
+
+  it('extractPanFromText isolates only 10-character PAN and validates image magic bytes locally', async () => {
+    const sampleOcr = 'INCOME TAX DEPARTMENT GOVT OF INDIA\nRAJESH KUMAR SHARMA\n01/05/1988\nABCPP1234F\nSignature';
+    expect(extractPanFromText(sampleOcr)).toBe('ABCPP1234F');
+    expect(extractPanFromText('UNREADABLE BLURRED TEXT')).toBe('');
+
+    const badFile = new File(['hello'], 'fake.png', { type: 'image/png' });
+    const badRes = await validatePanImageFile(badFile);
+    expect(badRes.valid).toBe(false);
+
+    const pngHeader = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const validPng = new File([pngHeader], 'pan.png', { type: 'image/png' });
+    const pngRes = await validatePanImageFile(validPng);
+    expect(pngRes.valid).toBe(true);
+
+    expect(validatePan('abcde1234f', 'APPLICANT').normalized).toBe('ABCDE1234F');
+    expect(validateGstin('36AABCT9999K1ZC', { businessPan: 'AABCC1234F' }).panMismatch).toBe(true);
+    expect(validateIndianMobile('+91 98480 12345').normalized).toBe('9848012345');
+  });
+
+  it('FormStepper renders 8 Loan Proposal steps with counter and genuine completion indicators', () => {
+    const steps = [
+      { key: '1', label: 'Borrower & Reference', title: 'Borrower & Reference Details', completed: true },
+      { key: '2', label: 'KYC Documents', title: 'KYC Documents', completed: false },
+      { key: '3', label: 'Income Tax Returns', title: 'Income Tax Returns', completed: false },
+      { key: '4', label: 'Nature of Loan, GST & Notes', title: 'Nature of Loan, GST & Notes', completed: false },
+      { key: '5', label: 'Loan Details Table', title: 'Loan Details Table', completed: false },
+      { key: '6', label: 'Property & Loan Required', title: 'Property & Loan Required', completed: false },
+      { key: '7', label: 'Promoter / Borrower', title: 'Promoter / Borrower', completed: false },
+      { key: '8', label: 'Nature of Loan Narrative', title: 'Nature of Loan Narrative', completed: false },
+    ];
+    const onSelect = vi.fn();
+    render(<FormStepper eyebrow="LOAN PROPOSAL" steps={steps} currentStep={1} onStepSelect={onSelect} />);
+    expect(screen.getByText('Step 2 of 8')).toBeInTheDocument();
+    expect(screen.getByText('KYC Documents', { selector: 'h2' })).toBeInTheDocument();
+  });
+
+  it('formProgress isolates non-sensitive navigation state per user, formType, and scope', () => {
+    window.localStorage.clear();
+    const draftObjId = '507f1f77bcf86cd799439011';
+    saveFormProgress('userA', 'proposal', 'new', {
+      draftId: draftObjId,
+      currentStep: 2,
+      completedSteps: [true, true, false],
+      panNumber: 'ABCPP1234F',
+      aadhaarNumber: '9012',
+    });
+
+    const rawStored = window.localStorage.getItem(buildFormProgressKey('userA', 'proposal', 'new'));
+    expect(rawStored).not.toContain('ABCPP1234F');
+    expect(rawStored).not.toContain('9012');
+
+    expect(loadFormProgress('userA', 'proposal', 'new')).toMatchObject({
+      draftId: draftObjId,
+      currentStep: 2,
+      completedSteps: [true, true, false],
+    });
+    expect(loadFormProgress('userB', 'proposal', 'new')).toBeNull();
+    expect(loadFormProgress('userA', 'property', 'new')).toBeNull();
+
+    clearFormProgress('userA', 'proposal', 'new');
+    expect(loadFormProgress('userA', 'proposal', 'new')).toBeNull();
+  });
+
+  it('useFormDraftProgress auto-saves drafts, flushes on step change, restores state, and protects ACTIVE records', async () => {
+    window.localStorage.clear();
+    const draftId = '507f1f77bcf86cd799439012';
+    const saveDraftApi = vi.fn().mockResolvedValue({ id: draftId, version: 2, recordStatus: 'DRAFT' });
+    const discardDraftApi = vi.fn().mockResolvedValue({ discarded: true });
+
+    const { result, unmount } = renderHook(() =>
+      useFormDraftProgress({
+        userId: 'user-1',
+        formType: 'proposal',
+        routeRecordId: null,
+        recordScope: 'new',
+        totalSteps: 8,
+        serializeDraft: () => ({ borrower: { name: 'Venkat' } }),
+        saveDraftApi,
+        discardDraftApi,
+      })
+    );
+
+    await act(async () => {
+      result.current.markDirty([true, false]);
+      await result.current.goToStep(1);
+    });
+
+    expect(saveDraftApi).toHaveBeenCalledTimes(1);
+    expect(result.current.saveState).toBe('saved');
+    expect(result.current.step).toBe(1);
+    expect(result.current.activeDraftId).toBe(draftId);
+
+    // Re-mount simulates full browser refresh -> restores step 1 and draftId
+    unmount();
+    const remounted = renderHook(() =>
+      useFormDraftProgress({
+        userId: 'user-1',
+        formType: 'proposal',
+        routeRecordId: null,
+        recordScope: 'new',
+        totalSteps: 8,
+        serializeDraft: () => ({}),
+        saveDraftApi,
+        discardDraftApi,
+      })
+    );
+    expect(remounted.result.current.step).toBe(1);
+    expect(remounted.result.current.restoredDraftId).toBe(draftId);
+
+    // Discard draft calls backend and clears localStorage progress
+    await act(async () => {
+      await remounted.result.current.discardDraft();
+    });
+    expect(discardDraftApi).toHaveBeenCalledWith(draftId);
+    expect(loadFormProgress('user-1', 'proposal', 'new')).toBeNull();
+
+    // Submitted ACTIVE record edit must never trigger backend auto-save
+    const activeSaveSpy = vi.fn();
+    const activeHook = renderHook(() =>
+      useFormDraftProgress({
+        userId: 'user-1',
+        formType: 'proposal',
+        routeRecordId: '507f1f77bcf86cd799439099',
+        recordScope: '507f1f77bcf86cd799439099',
+        totalSteps: 8,
+        loadedRecordStatus: 'ACTIVE',
+        serializeDraft: () => ({}),
+        saveDraftApi: activeSaveSpy,
+      })
+    );
+    await act(async () => {
+      activeHook.result.current.markDirty([true]);
+      await activeHook.result.current.goToStep(2);
+    });
+    expect(activeSaveSpy).not.toHaveBeenCalled();
+
+    render(<DraftStatusIndicator saveState="saving" />);
+    expect(screen.getByText('Saving...')).toBeInTheDocument();
   });
 
   it('LandingPage renders editorial headline, capabilities, and links Sign In / Access Portal to /login', () => {

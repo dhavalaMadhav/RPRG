@@ -52,16 +52,7 @@ export function LoanDetailsTable({ loans = [], banks = [], onChange }) {
                   Remove Loan
                 </Button>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <Select
-                  label="Context"
-                  value={row.loanCategory || 'EXISTING_OBLIGATION'}
-                  onChange={(e) => updateRow(idx, { loanCategory: e.target.value })}
-                  options={[
-                    { value: 'EXISTING_OBLIGATION', label: 'Existing Loan Obligation' },
-                    { value: 'PROPOSED_FACILITY', label: 'Proposed Facility Reference' },
-                  ]}
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <Input
                   label="Nature of Loan"
                   value={row.loanNature || ''}
@@ -69,8 +60,8 @@ export function LoanDetailsTable({ loans = [], banks = [], onChange }) {
                   placeholder="e.g. Working Capital CC / Term Loan"
                 />
                 <Select
-                  label="Bank / Financial Institution"
-                  placeholder="Select or enter below"
+                  label="Bank"
+                  placeholder="Select Bank"
                   value={row.bankId || ''}
                   onChange={(e) => {
                     const found = banks.find((b) => b._id === e.target.value);
@@ -90,7 +81,7 @@ export function LoanDetailsTable({ loans = [], banks = [], onChange }) {
                 />
                 <div>
                   <CurrencyInput
-                    label="EMI (Leave blank if unknown)"
+                    label="EMI"
                     value={row.emi ?? ''}
                     onChange={(val) =>
                       updateRow(idx, {
@@ -98,7 +89,7 @@ export function LoanDetailsTable({ loans = [], banks = [], onChange }) {
                         emiStatus: val ? 'KNOWN' : 'TO_BE_CONFIRMED_BY_LENDER',
                       })
                     }
-                    placeholder="To be confirmed by lender"
+                    placeholder="Leave blank if unknown"
                   />
                   {!row.emi && (
                     <p className="text-[12px] text-warning mt-1">
@@ -110,7 +101,7 @@ export function LoanDetailsTable({ loans = [], banks = [], onChange }) {
                   label="Remarks"
                   value={row.remarks || ''}
                   onChange={(e) => updateRow(idx, { remarks: e.target.value })}
-                  placeholder="Status, conditions, or follow-up notes"
+                  placeholder="Remarks"
                 />
               </div>
             </div>

@@ -29,10 +29,19 @@ import {
   escapeRegex,
 } from '../utils/normalize.js';
 import {
+  normalizeGstin,
+  normalizePan,
+  PAN_REGEX,
+  validateAadhaarLast4,
+  validateGstin,
+  validatePan,
+} from '../utils/indianValidators.js';
+import {
   APPLICABILITY,
   AUDIT_ACTIONS,
   INFORMATION_STATUS,
   PARTY_ROLES,
+  ROLES,
   YEAR_CLASSIFICATION,
 } from '../constants/index.js';
 import { getEnv } from '../config/env.js';
@@ -95,7 +104,11 @@ export function serializeProposal(doc, extra = {}) {
   };
 }
 
-async function processKycInputs(kycInputs = [], existingKycRecords = []) {
+async function processKycInputs(
+  kycInputs = [],
+  existingKycRecords = [],
+  { allowIncompleteDraft = false } = {}
+) {
   const env = getEnv();
   const existingMap = new Map(existingKycRecords.map((k) => [String(k._id), k]));
   const result = [];
@@ -107,14 +120,18 @@ async function processKycInputs(kycInputs = [], existingKycRecords = []) {
     let panBlindIndex = prev?.panBlindIndex || null;
     let panEncrypted = prev?.panEncrypted || null;
 
-    if (item.panNumber !== undefined && item.panNumber !== '') {
-      const normPan = normalizePAN(item.panNumber);
-      if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(normPan)) {
-        throw new ValidationError(`Invalid PAN format for ${item.partyRole}.`);
+    if (item.panNumber !== undefined && String(item.panNumber).trim() !== '') {
+      const panCheck = validatePan(item.panNumber, item.partyRole);
+      if (!panCheck.formatValid) {
+        if (!allowIncompleteDraft) {
+          throw new ValidationError(`Invalid PAN format for ${item.partyLabel || item.partyRole}.`);
+        }
+      } else {
+        const normPan = panCheck.normalized;
+        panMasked = maskPAN(normPan);
+        panBlindIndex = computePanBlindIndex(normPan);
+        panEncrypted = await encryptSensitiveField(normPan);
       }
-      panMasked = maskPAN(normPan);
-      panBlindIndex = computePanBlindIndex(normPan);
-      panEncrypted = await encryptSensitiveField(normPan);
     } else if (item.clearPan) {
       panMasked = '';
       panBlindIndex = null;
@@ -128,17 +145,16 @@ async function processKycInputs(kycInputs = [], existingKycRecords = []) {
     if (item.partyRole === PARTY_ROLES.FIRM_COMPANY) {
       aadhaarMasked = '';
       aadhaarEncrypted = null;
-    } else if (item.aadhaarNumber !== undefined && item.aadhaarNumber !== '') {
+    } else if (item.aadhaarNumber !== undefined && String(item.aadhaarNumber).trim() !== '') {
       const digits = normalizeAadhaar(item.aadhaarNumber);
-      if (digits.length === 4) {
+      const last4Check = validateAadhaarLast4(item.aadhaarNumber);
+      if (last4Check.valid) {
+        aadhaarMasked = maskAadhaar(last4Check.normalized);
+      } else if (env.ALLOW_FULL_AADHAAR_STORAGE && digits.length === 12) {
         aadhaarMasked = maskAadhaar(digits);
-      } else if (digits.length === 12) {
-        aadhaarMasked = maskAadhaar(digits);
-        if (env.ALLOW_FULL_AADHAAR_STORAGE) {
-          aadhaarEncrypted = await encryptSensitiveField(digits);
-        }
-      } else {
-        throw new ValidationError('Aadhaar must be either the last 4 digits or 12 digits.');
+        aadhaarEncrypted = await encryptSensitiveField(digits);
+      } else if (!allowIncompleteDraft) {
+        throw new ValidationError(last4Check.message || 'Enter the last 4 numeric digits of Aadhaar.');
       }
     } else if (item.clearAadhaar) {
       aadhaarMasked = '';
@@ -190,16 +206,25 @@ function buildItrRecords(itrInputs = []) {
   }));
 }
 
-function buildGstRecords(gstInputs = []) {
-  return gstInputs.map((g) => ({
-    ...(g._id ? { _id: g._id } : {}),
-    applicability: g.applicability || APPLICABILITY.NOT_CONFIRMED,
-    registrationStatus: g.registrationStatus || INFORMATION_STATUS.NOT_PROVIDED,
-    gstin: String(g.gstin || '').trim().toUpperCase(),
-    registeredBusinessName: String(g.registeredBusinessName || '').trim(),
-    documentIds: g.documentIds || [],
-    remarks: String(g.remarks || '').trim(),
-  }));
+function buildGstRecords(gstInputs = [], { allowIncompleteDraft = false } = {}) {
+  return gstInputs.map((g) => {
+    const gstin = normalizeGstin(g.gstin);
+    if (gstin && !allowIncompleteDraft) {
+      const gstCheck = validateGstin(gstin);
+      if (!gstCheck.valid) {
+        throw new ValidationError(gstCheck.message);
+      }
+    }
+    return {
+      ...(g._id ? { _id: g._id } : {}),
+      applicability: g.applicability || APPLICABILITY.NOT_CONFIRMED,
+      registrationStatus: g.registrationStatus || INFORMATION_STATUS.NOT_PROVIDED,
+      gstin,
+      registeredBusinessName: String(g.registeredBusinessName || '').trim(),
+      documentIds: g.documentIds || [],
+      remarks: String(g.remarks || '').trim(),
+    };
+  });
 }
 
 function buildExistingLoans(loanInputs = []) {
@@ -241,14 +266,15 @@ export async function createProposal(payload, actor, req) {
   }
 
   return runInTransaction(async (session) => {
+    const isDraft = payload.recordStatus === 'DRAFT';
     const proposalNumber = await generateNextNumber('RPRG/LP', { session });
 
     const borrowerParty = payload.borrower
-      ? await upsertOrCreateParty(payload.borrower, actor.id, session)
+      ? await upsertOrCreateParty(payload.borrower, actor.id, session, { strictMobile: !isDraft })
       : null;
 
     const referenceParty = payload.reference
-      ? await upsertOrCreateParty(payload.reference, actor.id, session)
+      ? await upsertOrCreateParty(payload.reference, actor.id, session, { strictMobile: !isDraft })
       : null;
 
     const parties = [];
@@ -256,7 +282,7 @@ export async function createProposal(payload, actor, req) {
       parties.push({ partyId: borrowerParty._id, role: PARTY_ROLES.APPLICANT });
     }
     for (const p of payload.additionalParties || []) {
-      const party = await upsertOrCreateParty(p, actor.id, session);
+      const party = await upsertOrCreateParty(p, actor.id, session, { strictMobile: !isDraft });
       if (party) {
         parties.push({ partyId: party._id, role: p.role || PARTY_ROLES.CO_APPLICANT });
       }
@@ -280,9 +306,9 @@ export async function createProposal(payload, actor, req) {
       if (m) bankName = m.label;
     }
 
-    const kycRecords = await processKycInputs(payload.kycRecords || []);
+    const kycRecords = await processKycInputs(payload.kycRecords || [], [], { allowIncompleteDraft: isDraft });
     const itrRecords = buildItrRecords(payload.itrRecords || []);
-    const gstRecords = buildGstRecords(payload.gstRecords || []);
+    const gstRecords = buildGstRecords(payload.gstRecords || [], { allowIncompleteDraft: isDraft });
     const existingLoans = buildExistingLoans(payload.existingLoans || []);
     const documentChecklist = buildChecklist(payload.documentChecklist || []);
 
@@ -530,18 +556,19 @@ export async function updateProposal(id, payload, actor, req) {
     }
 
     const previousSnapshot = existing.toObject();
+    const isDraft = (payload.recordStatus || existing.recordStatus) === 'DRAFT';
     const updateSet = { updatedBy: actor.id };
 
     if (payload.proposalDate !== undefined) updateSet.proposalDate = new Date(payload.proposalDate);
     if (payload.borrower !== undefined) {
-      const b = await upsertOrCreateParty(payload.borrower, actor.id, session);
+      const b = await upsertOrCreateParty(payload.borrower, actor.id, session, { strictMobile: !isDraft });
       updateSet.borrowerPartyId = b?._id || null;
       updateSet.borrowerSearchName = b?.normalizedName || '';
       updateSet.borrowerPhoneticName = b?.phoneticName || '';
       updateSet.borrowerSearchMobile = b?.normalizedMobile || '';
     }
     if (payload.reference !== undefined) {
-      const r = await upsertOrCreateParty(payload.reference, actor.id, session);
+      const r = await upsertOrCreateParty(payload.reference, actor.id, session, { strictMobile: !isDraft });
       updateSet.referencePartyId = r?._id || null;
       updateSet.referenceSearchName = r?.normalizedName || '';
     }
@@ -554,7 +581,7 @@ export async function updateProposal(id, payload, actor, req) {
         });
       }
       for (const p of payload.additionalParties) {
-        const party = await upsertOrCreateParty(p, actor.id, session);
+        const party = await upsertOrCreateParty(p, actor.id, session, { strictMobile: !isDraft });
         if (party) {
           parties.push({ partyId: party._id, role: p.role || PARTY_ROLES.CO_APPLICANT });
         }
@@ -596,13 +623,15 @@ export async function updateProposal(id, payload, actor, req) {
       updateSet.requestedLoanAmount = toDecimal128(payload.requestedLoanAmount);
     }
     if (payload.kycRecords !== undefined) {
-      updateSet.kycRecords = await processKycInputs(payload.kycRecords, existing.kycRecords || []);
+      updateSet.kycRecords = await processKycInputs(payload.kycRecords, existing.kycRecords || [], {
+        allowIncompleteDraft: isDraft,
+      });
     }
     if (payload.itrRecords !== undefined) {
       updateSet.itrRecords = buildItrRecords(payload.itrRecords);
     }
     if (payload.gstRecords !== undefined) {
-      updateSet.gstRecords = buildGstRecords(payload.gstRecords);
+      updateSet.gstRecords = buildGstRecords(payload.gstRecords, { allowIncompleteDraft: isDraft });
     }
     if (payload.existingLoans !== undefined) {
       updateSet.existingLoans = buildExistingLoans(payload.existingLoans);
@@ -789,8 +818,8 @@ export async function revealKycField({ proposalId, kycRecordId, field, reason },
 }
 
 export async function searchProposalsByPan(panInput, actor, req) {
-  const norm = normalizePAN(panInput);
-  if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(norm)) {
+  const norm = normalizePan(panInput) || normalizePAN(panInput);
+  if (!PAN_REGEX.test(norm)) {
     throw new ValidationError('Provide a valid 10-character PAN for exact search.');
   }
   const blindIndex = computePanBlindIndex(norm);
@@ -834,6 +863,47 @@ export async function archiveProposal(id, { reason }, actor, req) {
   });
 
   return serializeProposal(existing);
+}
+
+/**
+ * Discards an unfinished DRAFT proposal (creator or Super Admin only).
+ * Strictly refuses to discard submitted ACTIVE records.
+ */
+export async function discardProposalDraft(id, actor, req) {
+  const existing = await LoanProposal.findOne({ _id: id, deletedAt: null });
+  if (!existing) throw new NotFoundError('Draft loan proposal not found.');
+
+  if (existing.recordStatus !== 'DRAFT') {
+    throw new ForbiddenError('Only unfinished drafts can be discarded.');
+  }
+
+  const isCreator = existing.createdBy && String(existing.createdBy) === String(actor.id);
+  if (!isCreator && actor.role !== ROLES.SUPER_ADMIN) {
+    throw new ForbiddenError('Only the draft creator or an administrator can discard this draft.');
+  }
+
+  existing.deletedAt = new Date();
+  existing.deletedBy = actor.id;
+  existing.deletionReason = 'Unfinished draft discarded by user';
+  existing.updatedBy = actor.id;
+  await existing.save();
+
+  await ProposalProperty.updateMany(
+    { proposalId: existing._id, deletedAt: null },
+    { $set: { deletedAt: new Date(), deletedBy: actor.id } }
+  );
+
+  await recordAuditEvent({
+    actor,
+    action: AUDIT_ACTIONS.ARCHIVE,
+    resourceType: 'PROPOSAL',
+    resourceId: existing._id,
+    resourceNumber: existing.proposalNumber,
+    description: `Discarded unfinished draft ${existing.proposalNumber}`,
+    req,
+  });
+
+  return { discarded: true, id: String(existing._id) };
 }
 
 export async function restoreProposal(id, actor, req) {

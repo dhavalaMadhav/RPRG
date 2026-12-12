@@ -8,6 +8,7 @@ import {
   updatePropertyLocation,
   checkPropertyDuplicates,
   archiveProperty,
+  discardPropertyDraft,
   restoreProperty,
   serializeProperty,
 } from '../services/property.service.js';
@@ -17,7 +18,7 @@ import { queryAuditLogs } from '../services/audit.service.js';
 import { listReports } from '../services/report.service.js';
 import { ProposalProperty } from '../models/index.js';
 import { authenticate } from '../middleware/auth.middleware.js';
-import { requirePermission } from '../middleware/authorize.middleware.js';
+import { requireAnyPermission, requirePermission } from '../middleware/authorize.middleware.js';
 import { validateRequest } from '../middleware/validate.middleware.js';
 import { buildRecordScopeFilter } from '../security/permissions/rbac.js';
 import { PERMISSIONS } from '../constants/index.js';
@@ -127,6 +128,20 @@ router.delete(
     try {
       const archived = await archiveProperty(req.params.id, { reason: req.body?.reason }, req.user, req);
       sendSuccess(res, archived);
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+router.delete(
+  '/:id/draft',
+  requireAnyPermission([PERMISSIONS.PROPERTIES_CREATE, PERMISSIONS.PROPERTIES_UPDATE, PERMISSIONS.PROPERTIES_ARCHIVE]),
+  validateRequest({ params: idParamSchema }),
+  async (req, res, next) => {
+    try {
+      const result = await discardPropertyDraft(req.params.id, req.user, req);
+      sendSuccess(res, result);
     } catch (err) {
       next(err);
     }

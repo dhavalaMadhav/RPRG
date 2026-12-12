@@ -9,6 +9,7 @@ export const propertiesApi = {
     apiClient.patch(`/properties/${id}/location`, payload).then((r) => r.data.data),
   archive: (id, reason) =>
     apiClient.delete(`/properties/${id}`, { data: { reason } }).then((r) => r.data.data),
+  discardDraft: (id) => apiClient.delete(`/properties/${id}/draft`).then((r) => r.data.data),
   restore: (id) => apiClient.post(`/properties/${id}/restore`).then((r) => r.data.data),
   duplicateCheck: (payload) =>
     apiClient.post('/properties/duplicate-check', payload).then((r) => r.data.data),

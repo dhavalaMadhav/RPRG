@@ -59,19 +59,13 @@ export function stringSimilarity(a, b) {
   return 1 - dist / Math.max(m, n);
 }
 
+import { normalizeIndianMobile } from './indianValidators.js';
+
 /**
  * Normalizes an Indian mobile number to its 10-digit canonical form when possible.
  */
 export function normalizeMobile(mobile) {
-  if (!mobile) return '';
-  const digits = String(mobile).replace(/\D/g, '');
-  if (digits.length === 12 && digits.startsWith('91')) {
-    return digits.slice(2);
-  }
-  if (digits.length === 11 && digits.startsWith('0')) {
-    return digits.slice(1);
-  }
-  return digits;
+  return normalizeIndianMobile(mobile);
 }
 
 /**

@@ -10,7 +10,9 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { PageHeader } from '../../components/shared/PageHeader.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Input, Select } from '../../components/ui/FormControls.jsx';
+import { ValidationFeedback } from '../../components/ui/ValidationFeedback.jsx';
 import { formatDate, formatRole } from '../../utils/format.js';
+import { validateIndianMobile } from '../../utils/indianValidators.js';
 
 export function SettingsPage() {
   const location = useLocation();
@@ -54,8 +56,14 @@ export function SettingsPage() {
     }
   }, [prefs]);
 
+  const mobileValidation = validateIndianMobile(mobile);
+
   const profileMut = useMutation({
-    mutationFn: () => settingsApi.updateProfile({ fullName, mobile }),
+    mutationFn: () =>
+      settingsApi.updateProfile({
+        fullName,
+        mobile: mobileValidation.normalized || mobile,
+      }),
     onSuccess: () => {
       toast.success('Profile updated.');
       refreshUser();
@@ -126,9 +134,35 @@ export function SettingsPage() {
         <div className="bg-surface border border-line rounded-xl p-6 max-w-xl space-y-4">
           <Input label="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
           <Input label="Email Address" disabled value={profile?.email || ''} />
-          <Input label="Mobile Number" value={mobile} onChange={(e) => setMobile(e.target.value)} />
+          <div>
+            <Input
+              label="Mobile Number"
+              value={mobile}
+              onChange={(e) => setMobile(e.target.value)}
+              onBlur={() => {
+                if (mobile && mobileValidation.valid && mobileValidation.normalized) {
+                  setMobile(mobileValidation.normalized);
+                }
+              }}
+              placeholder="10-digit mobile or +91 format"
+              className={mobileValidation.severity === 'error' ? 'border-danger focus:border-danger tabular-nums' : 'tabular-nums'}
+            />
+            <ValidationFeedback
+              severity={mobileValidation.severity}
+              message={mobileValidation.message}
+            />
+          </div>
           <Input label="Assigned Role" disabled value={formatRole(profile?.role)} />
-          <Button loading={profileMut.isPending} onClick={() => profileMut.mutate()}>
+          <Button
+            loading={profileMut.isPending}
+            onClick={() => {
+              if (mobile && !mobileValidation.valid) {
+                toast.error(mobileValidation.message);
+                return;
+              }
+              profileMut.mutate();
+            }}
+          >
             Save Profile
           </Button>
         </div>

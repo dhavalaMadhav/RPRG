@@ -1,6 +1,8 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { Input, Textarea } from '../ui/FormControls.jsx';
 import { Button } from '../ui/Button.jsx';
+import { ValidationFeedback } from '../ui/ValidationFeedback.jsx';
+import { validateIndianMobile } from '../../utils/indianValidators.js';
 
 export function PartyFields({
   title,
@@ -16,6 +18,16 @@ export function PartyFields({
     });
   };
 
+  const mobileValidation = validateIndianMobile(value.mobile || '');
+
+  const handleMobileBlur = () => {
+    if (value.mobile && mobileValidation.valid && mobileValidation.normalized) {
+      if (mobileValidation.normalized !== value.mobile) {
+        update('mobile', mobileValidation.normalized);
+      }
+    }
+  };
+
   return (
     <div className="space-y-3">
       {title && <h4 className="text-sm font-semibold text-ink-primary">{title}</h4>}
@@ -27,12 +39,20 @@ export function PartyFields({
           onChange={(e) => update('name', e.target.value)}
           placeholder="Full name (English / Telugu / Hindi)"
         />
-        <Input
-          label="Contact No."
-          value={value.mobile || ''}
-          onChange={(e) => update('mobile', e.target.value)}
-          placeholder="10-digit mobile number"
-        />
+        <div>
+          <Input
+            label="Contact No."
+            value={value.mobile || ''}
+            onChange={(e) => update('mobile', e.target.value)}
+            onBlur={handleMobileBlur}
+            placeholder="10-digit mobile or +91 format"
+            className={mobileValidation.severity === 'error' ? 'border-danger focus:border-danger tabular-nums' : 'tabular-nums'}
+          />
+          <ValidationFeedback
+            severity={mobileValidation.severity}
+            message={mobileValidation.message}
+          />
+        </div>
         <Input
           label="Email ID"
           type="email"
@@ -95,7 +115,6 @@ export function OwnerFields({ owners = [], onChange }) {
           <PartyFields
             value={owner}
             onChange={(next) => updateOwner(idx, next)}
-            showOwnershipShare
             requiredName={idx === 0}
           />
         </div>

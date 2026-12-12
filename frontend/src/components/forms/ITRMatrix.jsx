@@ -7,7 +7,7 @@ import {
   YEAR_CLASSIFICATION_OPTIONS,
 } from '../../constants/index.js';
 
-export function ITRMatrix({ records = [], onChange, readOnly = false }) {
+export function ITRMatrix({ records = [], onChange, readOnly = false, compact = false }) {
   const [newYear, setNewYear] = useState('');
 
   const years = [...new Set(records.map((r) => r.yearLabel))];
@@ -76,43 +76,46 @@ export function ITRMatrix({ records = [], onChange, readOnly = false }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div className="sm:w-72">
-          <Select
-            label="Year Label Classification"
-            value={classification}
-            disabled={readOnly}
-            onChange={(e) => setAllYearClassification(e.target.value)}
-            options={YEAR_CLASSIFICATION_OPTIONS}
-            hint="Confirm with lender whether year labels are Financial Year or Assessment Year."
-          />
-        </div>
-        {!readOnly && (
-          <div className="flex items-end gap-2">
-            <Input
-              label="Add ITR Year"
-              value={newYear}
-              onChange={(e) => setNewYear(e.target.value)}
-              placeholder="e.g. 2023-24"
+      {!compact && (
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="sm:w-72">
+            <Select
+              label="Year Label Classification"
+              value={classification}
+              disabled={readOnly}
+              onChange={(e) => setAllYearClassification(e.target.value)}
+              options={YEAR_CLASSIFICATION_OPTIONS}
+              hint="Confirm with lender whether year labels are Financial Year or Assessment Year."
             />
-            <Button variant="secondary" onClick={addYearColumn} disabled={!newYear.trim()}>
-              <Plus className="w-4 h-4" />
-              Add Year
-            </Button>
           </div>
-        )}
-      </div>
+          {!readOnly && (
+            <div className="flex items-end gap-2">
+              <Input
+                label="Add ITR Year"
+                value={newYear}
+                onChange={(e) => setNewYear(e.target.value)}
+                placeholder="e.g. 2023-24"
+              />
+              <Button variant="secondary" onClick={addYearColumn} disabled={!newYear.trim()}>
+                <Plus className="w-4 h-4" />
+                Add Year
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="overflow-x-auto border border-line rounded-[8px] bg-surface">
-        <table className="w-full text-left border-collapse min-w-[700px]">
+        <table className="w-full text-left border-collapse min-w-[640px]">
           <thead>
             <tr className="border-b border-divider text-[12px] font-medium text-ink-muted">
-              <th className="p-3">Party</th>
+              <th className="p-3 w-14">S.NO.</th>
+              <th className="p-3">ITR</th>
               {years.map((y) => (
                 <th key={y} className="p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="tabular-nums">{y}</span>
-                    {!readOnly && years.length > 1 && (
+                    {!compact && !readOnly && years.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeYearColumn(y)}
@@ -128,8 +131,9 @@ export function ITRMatrix({ records = [], onChange, readOnly = false }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-divider text-[14px]">
-            {parties.map((p) => (
+            {parties.map((p, pIdx) => (
               <tr key={`${p.partyRole}::${p.partyLabel}`}>
+                <td className="p-3 text-ink-secondary align-top tabular-nums">{pIdx + 1}.</td>
                 <td className="p-3 font-medium text-ink-primary align-top">
                   {p.partyLabel || p.partyRole}
                 </td>
@@ -148,17 +152,18 @@ export function ITRMatrix({ records = [], onChange, readOnly = false }) {
                         }
                         options={INFORMATION_STATUS_OPTIONS}
                       />
-                      {!readOnly ? (
-                        <Input
-                          value={cell.remarks || ''}
-                          onChange={(e) =>
-                            updateCell(p.partyRole, p.partyLabel, y, { remarks: e.target.value })
-                          }
-                          placeholder="Remarks"
-                        />
-                      ) : (
-                        cell.remarks && <p className="text-xs text-ink-secondary">{cell.remarks}</p>
-                      )}
+                      {!compact &&
+                        (!readOnly ? (
+                          <Input
+                            value={cell.remarks || ''}
+                            onChange={(e) =>
+                              updateCell(p.partyRole, p.partyLabel, y, { remarks: e.target.value })
+                            }
+                            placeholder="Remarks"
+                          />
+                        ) : (
+                          cell.remarks && <p className="text-xs text-ink-secondary">{cell.remarks}</p>
+                        ))}
                     </td>
                   );
                 })}

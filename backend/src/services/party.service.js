@@ -1,7 +1,8 @@
 import { Party } from '../models/index.js';
 import { normalizeName, phoneticNormalizeIndianName, normalizeMobile, escapeRegex } from '../utils/normalize.js';
+import { validateIndianMobile } from '../utils/indianValidators.js';
 import { PARTY_TYPES } from '../constants/index.js';
-import { NotFoundError } from '../utils/errors.js';
+import { NotFoundError, ValidationError } from '../utils/errors.js';
 
 export function buildAddressText(addr = {}) {
   if (typeof addr === 'string') return addr.trim();
@@ -19,7 +20,12 @@ export function buildAddressText(addr = {}) {
   return parts.join(', ');
 }
 
-export async function upsertOrCreateParty(input, actorId, session = null) {
+export async function upsertOrCreateParty(
+  input,
+  actorId,
+  session = null,
+  { strictMobile = true } = {}
+) {
   if (!input) return null;
 
   // If explicit partyId is selected by user, return existing without silently overwriting shared records
@@ -44,7 +50,17 @@ export async function upsertOrCreateParty(input, actorId, session = null) {
     : { line1: String(input.address || '').trim(), country: 'India' };
 
   const fullAddressText = input.fullAddressText?.trim() || buildAddressText(addrObj);
-  const mobile = String(input.mobile || '').trim();
+  const rawMobile = String(input.mobile || '').trim();
+  let mobile = rawMobile;
+  if (rawMobile) {
+    const mobileCheck = validateIndianMobile(rawMobile);
+    if (!mobileCheck.valid && strictMobile) {
+      throw new ValidationError(mobileCheck.message);
+    }
+    if (mobileCheck.valid && mobileCheck.normalized) {
+      mobile = mobileCheck.normalized;
+    }
+  }
 
   const payload = {
     partyType: input.partyType || PARTY_TYPES.INDIVIDUAL,
