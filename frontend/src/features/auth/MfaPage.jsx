@@ -59,10 +59,14 @@ export function MfaPage() {
       let verifiedUser = res.user;
       try {
         verifiedUser = await authApi.me();
-      } catch {
-        setError(
-          'Verification succeeded, but your browser did not retain the session cookie. Ensure third-party cookies are enabled or access the portal through its primary HTTPS URL.'
-        );
+      } catch (meErr) {
+        if (!meErr?.response) {
+          setError(extractApiError(meErr, 'Unable to verify session due to a network error.'));
+        } else {
+          setError(
+            'Verification succeeded, but your browser did not retain the session cookie. Ensure cookies are enabled or access the portal through its primary HTTPS URL.'
+          );
+        }
         return;
       }
 

@@ -12,7 +12,11 @@ export function AuthProvider({ children }) {
     try {
       const me = await authApi.me();
       setUser(me);
-    } catch {
+    } catch (err) {
+      // 401 Unauthorized is the expected unauthenticated state; only surface diagnostics on true network failures
+      if (!err?.response) {
+        console.warn('[Auth] Initial session check could not reach server');
+      }
       setUser(null);
     } finally {
       setIsLoading(false);

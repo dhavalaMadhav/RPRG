@@ -35,6 +35,10 @@ function resolveCookieOptions(req) {
     .split(',')[0]
     .trim()
     .toLowerCase();
+  const forwardedHost = String(req?.headers?.['x-forwarded-host'] || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
   const origin = String(req?.headers?.origin || '').trim().toLowerCase();
   const isHttps =
     env.NODE_ENV === 'production' ||
@@ -42,12 +46,13 @@ function resolveCookieOptions(req) {
     forwardedProto === 'https' ||
     origin.startsWith('https://');
   const host = String(req?.get?.('host') || req?.headers?.host || '').toLowerCase();
-  const isCrossOrigin = Boolean(origin && host && !origin.endsWith(`://${host}`));
+  const effectiveHost = forwardedHost || host;
+  const isCrossOrigin = Boolean(origin && effectiveHost && !origin.endsWith(`://${effectiveHost}`));
 
   return {
     secure: isHttps,
-    // Cross-site requests over HTTPS require SameSite=None; Secure even if NODE_ENV is not 'production'
-    sameSite: isHttps && (isCrossOrigin || env.NODE_ENV === 'production') ? 'none' : 'lax',
+    // Same-origin proxy requests use Lax; true cross-site HTTPS requests require SameSite=None
+    sameSite: isHttps && isCrossOrigin ? 'none' : 'lax',
   };
 }
 

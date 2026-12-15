@@ -19,6 +19,7 @@ import {
   clearFormProgress,
 } from '../src/utils/formProgress.js';
 import { useFormDraftProgress } from '../src/hooks/useFormDraftProgress.js';
+import { classifyApiError, resolveApiBaseUrl } from '../src/services/apiClient.js';
 
 describe('Frontend Component Tests', () => {
   it('CurrencyInput formats Indian INR preview and never defaults empty to 0', () => {
@@ -229,6 +230,22 @@ describe('Frontend Component Tests', () => {
 
     render(<DraftStatusIndicator saveState="saving" />);
     expect(screen.getByText('Saving...')).toBeInTheDocument();
+  });
+
+  it('resolveApiBaseUrl validates production configuration explicitly and classifies API errors', () => {
+    expect(resolveApiBaseUrl('/api/v1 ', { isProd: true })).toBe('/api/v1');
+    expect(resolveApiBaseUrl('https://rprg.onrender.com/api/v1 ', { isProd: true })).toBe(
+      'https://rprg.onrender.com/api/v1'
+    );
+    expect(() => resolveApiBaseUrl('', { isProd: true })).toThrow(/required/i);
+    expect(() => resolveApiBaseUrl('http://localhost:5000', { isProd: true })).toThrow(/local host/i);
+
+    expect(
+      classifyApiError({ response: { status: 401, data: { error: { message: 'Authentication required.' } } } }).category
+    ).toBe('AUTH_ERROR');
+    expect(classifyApiError({ response: { status: 503 } }).category).toBe('COLD_START_OR_UNAVAILABLE');
+    expect(classifyApiError({ code: 'ECONNABORTED' }).category).toBe('TIMEOUT');
+    expect(classifyApiError({ code: 'ERR_NETWORK', message: 'Network Error' }).category).toBe('NETWORK_ERROR');
   });
 
   it('LandingPage renders editorial headline, capabilities, and links Sign In / Access Portal to /login', () => {

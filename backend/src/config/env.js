@@ -14,6 +14,53 @@ const hexOrBase64Key = (name) =>
       message: `${name} cannot contain placeholder text`,
     });
 
+export function parseAllowedOrigins(rawOrigin, nodeEnv = 'development') {
+  const trimmed = String(rawOrigin || '').trim();
+  if (!trimmed) {
+    if (nodeEnv === 'production') {
+      throw new Error(
+        'Configuration error: APP_ORIGIN is required in production (e.g. APP_ORIGIN=https://rprg-workspace.vercel.app).'
+      );
+    }
+    return ['http://localhost:5173'];
+  }
+
+  const origins = [];
+  for (const entry of trimmed.split(',')) {
+    const cleaned = entry.trim().replace(/\/+$/, '');
+    if (!cleaned) continue;
+    if (cleaned === '*') {
+      throw new Error('Security configuration error: APP_ORIGIN must not contain wildcard "*".');
+    }
+
+    let parsed;
+    try {
+      parsed = new URL(cleaned);
+    } catch {
+      throw new Error(`Invalid APP_ORIGIN URL: "${cleaned}"`);
+    }
+
+    if (
+      nodeEnv === 'production' &&
+      ['localhost', '127.0.0.1', '0.0.0.0'].includes(parsed.hostname.toLowerCase())
+    ) {
+      throw new Error(
+        `Configuration error: APP_ORIGIN must not reference localhost (${parsed.origin}) in production.`
+      );
+    }
+
+    if (!origins.includes(parsed.origin)) {
+      origins.push(parsed.origin);
+    }
+  }
+
+  if (origins.length === 0) {
+    throw new Error('Configuration error: APP_ORIGIN must contain at least one valid origin.');
+  }
+
+  return origins;
+}
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
@@ -21,7 +68,7 @@ const envSchema = z.object({
   MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
   MONGODB_DB_NAME: z.string().min(1).default('rprg_portal'),
 
-  APP_ORIGIN: z.string().default('http://localhost:5173'),
+  APP_ORIGIN: z.string().optional().default(''),
 
   JWT_ACCESS_SECRET: hexOrBase64Key('JWT_ACCESS_SECRET'),
   JWT_REFRESH_SECRET: hexOrBase64Key('JWT_REFRESH_SECRET'),
@@ -98,6 +145,10 @@ export function loadEnv(overrides = {}) {
       'Security configuration error: JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, FIELD_ENCRYPTION_KEY, PAN_SEARCH_HMAC_KEY, and MFA_ENCRYPTION_KEY must all be distinct values.'
     );
   }
+
+  const allowedOrigins = parseAllowedOrigins(data.APP_ORIGIN, data.NODE_ENV);
+  data.ALLOWED_ORIGINS = allowedOrigins;
+  data.APP_ORIGIN = allowedOrigins.join(',');
 
   if (data.NODE_ENV === 'production') {
     if (data.MONGODB_URI.includes('<db_password>')) {

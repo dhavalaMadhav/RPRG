@@ -4,7 +4,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import pinoHttp from 'pino-http';
 import swaggerUi from 'swagger-ui-express';
-import { getEnv } from './config/env.js';
+import { getEnv, parseAllowedOrigins } from './config/env.js';
 import { getLogger } from './config/logger.js';
 import { openApiSpec } from './config/openapi.js';
 import { isDatabaseReady } from './database/connection.js';
@@ -32,9 +32,50 @@ export function createApp() {
   app.set('trust proxy', 1);
   app.use(requestIdMiddleware);
 
-  const allowedOrigins = env.APP_ORIGIN.split(',')
-    .map((o) => o.trim().replace(/\/+$/, ''))
-    .filter(Boolean);
+  const allowedOrigins =
+    Array.isArray(env.ALLOWED_ORIGINS) && env.ALLOWED_ORIGINS.length > 0
+      ? env.ALLOWED_ORIGINS
+      : parseAllowedOrigins(env.APP_ORIGIN, env.NODE_ENV);
+  const allowedOriginSet = new Set(allowedOrigins);
+
+  const corsMiddleware = cors({
+    origin(requestOrigin, callback) {
+      if (!requestOrigin) {
+        return callback(null, false);
+      }
+      const normalized = String(requestOrigin).trim().replace(/\/+$/, '');
+      if (allowedOriginSet.has(normalized)) {
+        return callback(null, normalized);
+      }
+      logger.warn({ requestOrigin: normalized }, 'Blocked CORS request from unconfigured origin');
+      return callback(null, false);
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-CSRF-Token',
+      'X-Request-Id',
+      'X-Part-Number',
+    ],
+    exposedHeaders: ['Content-Disposition', 'X-Request-Id'],
+    optionsSuccessStatus: 204,
+  });
+
+  // Apply CORS before Helmet, rate limits, auth, and routes so 204 preflights and 4xx/5xx error responses always carry consistent CORS headers
+  app.use((req, res, next) => {
+    corsMiddleware(req, res, (err) => {
+      if (req.headers.origin) {
+        const normalized = String(req.headers.origin).trim().replace(/\/+$/, '');
+        if (!allowedOriginSet.has(normalized)) {
+          res.removeHeader('Access-Control-Allow-Credentials');
+        }
+      }
+      next(err);
+    });
+  });
+  app.options('*', corsMiddleware);
 
   app.use(
     helmet({
@@ -42,6 +83,7 @@ export function createApp() {
         directives: {
           defaultSrc: ["'self'"],
           scriptSrc: ["'self'", 'https://maps.googleapis.com'],
+          workerSrc: ["'self'"],
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
           imgSrc: ["'self'", 'data:', 'blob:', 'https://maps.gstatic.com', 'https://maps.googleapis.com'],
@@ -49,15 +91,6 @@ export function createApp() {
         },
       },
       crossOriginResourcePolicy: { policy: 'cross-origin' },
-    })
-  );
-
-  app.use(
-    cors({
-      origin: allowedOrigins,
-      credentials: true,
-      methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Request-Id', 'X-Part-Number'],
     })
   );
 

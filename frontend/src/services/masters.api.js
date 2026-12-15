@@ -20,6 +20,7 @@ export const mediaApi = {
     apiClient
       .post(`/uploads/${uploadId}/parts?partNumber=${partNumber}`, chunkBlob, {
         headers: { 'Content-Type': 'application/octet-stream' },
+        timeout: 120000,
         onUploadProgress,
       })
       .then((r) => r.data.data),
