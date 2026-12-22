@@ -18,6 +18,8 @@ const REDACT_PATHS = [
   '*.mfaSecret',
   '*.recoveryCode',
   '*.MONGODB_URI',
+  '*.GEMINI_API_KEY',
+  '*.apiKey',
 ];
 
 let loggerInstance = null;

@@ -117,6 +117,11 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   APP_TIMEZONE: z.string().default('Asia/Kolkata'),
   APP_CURRENCY: z.string().default('INR'),
+
+  GEMINI_API_KEY: z.string().trim().optional().default(''),
+  GEMINI_TEXT_MODEL: z.string().trim().min(1).optional().default('gemini-helium'),
+  GEMINI_STT_MODEL: z.string().trim().min(1).optional().default('gemini-transcribe-live-1'),
+  GEMINI_TTS_MODEL: z.string().trim().min(1).optional().default('gemini-3.8-flash-lite-tts'),
 });
 
 let cachedEnv = null;

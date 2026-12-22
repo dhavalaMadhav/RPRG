@@ -23,6 +23,7 @@ import searchDashboardRoutes from './routes/searchDashboard.routes.js';
 import reportsRoutes from './routes/reports.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import settingsRoutes from './routes/settings.routes.js';
+import voiceRoutes from './routes/voice.routes.js';
 
 export function createApp() {
   const env = getEnv();
@@ -77,6 +78,10 @@ export function createApp() {
   });
   app.options('*', corsMiddleware);
 
+  const wsOrigins = allowedOrigins
+    .map((origin) => origin.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:'))
+    .filter(Boolean);
+
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -87,7 +92,10 @@ export function createApp() {
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
           imgSrc: ["'self'", 'data:', 'blob:', 'https://maps.gstatic.com', 'https://maps.googleapis.com'],
-          connectSrc: ["'self'", ...allowedOrigins, 'https://maps.googleapis.com'],
+          mediaSrc: ["'self'", 'blob:', 'data:'],
+          frameSrc: ["'self'", 'blob:'],
+          objectSrc: ["'self'", 'blob:'],
+          connectSrc: ["'self'", ...allowedOrigins, ...wsOrigins, 'https://maps.googleapis.com'],
         },
       },
       crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -96,9 +104,12 @@ export function createApp() {
 
   app.use(cookieParser());
 
-  // Keep raw upload endpoint before express.json
+  // Keep raw upload endpoints before express.json
   app.use('/api/v1', (req, res, next) => {
-    if (req.path.match(/^\/uploads\/[^/]+\/parts$/)) {
+    if (
+      req.path.match(/^\/uploads\/[^/]+\/parts$/) ||
+      req.path.match(/^\/voice\/sessions\/[^/]+\/(documents|recordings)\/upload$/)
+    ) {
       return next();
     }
     return express.json({ limit: '2mb' })(req, res, next);
@@ -171,6 +182,7 @@ export function createApp() {
   app.use('/api/v1', reportsRoutes);
   app.use('/api/v1', adminRoutes);
   app.use('/api/v1', settingsRoutes);
+  app.use('/api/v1/voice', voiceRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

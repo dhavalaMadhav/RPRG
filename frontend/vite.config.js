@@ -14,6 +14,7 @@ export default defineConfig(({ mode }) => {
           target: proxyTarget,
           changeOrigin: true,
           secure: true,
+          ws: true,
           cookieDomainRewrite: 'localhost',
         },
       },

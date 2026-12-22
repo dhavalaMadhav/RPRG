@@ -19,6 +19,7 @@ import { ProposalListPage } from './features/proposals/ProposalListPage.jsx';
 import { ProposalFormPage } from './features/proposals/ProposalFormPage.jsx';
 import { ProposalDetailPage } from './features/proposals/ProposalDetailPage.jsx';
 import { GlobalSearchPage } from './features/search/GlobalSearchPage.jsx';
+import { VoiceWorkspacePage } from './features/voice/VoiceWorkspacePage.jsx';
 import {
   ReportsPage,
   GenerateReportPage,
@@ -164,6 +165,28 @@ export function App() {
                       element={
                         <RequirePermission permission={PERMISSIONS.REPORTS_READ}>
                           <ReportDetailPage />
+                        </RequirePermission>
+                      }
+                    />
+
+                    {/* AI Voice & Legal Documentation */}
+                    <Route
+                      path="/voice"
+                      element={
+                        <RequirePermission
+                          anyOf={[PERMISSIONS.PROPOSALS_READ, PERMISSIONS.PROPERTIES_READ]}
+                        >
+                          <VoiceWorkspacePage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="/voice/:id"
+                      element={
+                        <RequirePermission
+                          anyOf={[PERMISSIONS.PROPOSALS_READ, PERMISSIONS.PROPERTIES_READ]}
+                        >
+                          <VoiceWorkspacePage />
                         </RequirePermission>
                       }
                     />

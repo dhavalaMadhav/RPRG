@@ -20,6 +20,9 @@ import {
 } from '../src/utils/formProgress.js';
 import { useFormDraftProgress } from '../src/hooks/useFormDraftProgress.js';
 import { classifyApiError, resolveApiBaseUrl } from '../src/services/apiClient.js';
+import { buildLiveWsUrl } from '../src/services/voice.api.js';
+import { VoiceNotesPanel } from '../src/features/voice/VoiceNotesPanel.jsx';
+import { VoicePlayerBar } from '../src/features/voice/VoicePlayerBar.jsx';
 
 describe('Frontend Component Tests', () => {
   it('CurrencyInput formats Indian INR preview and never defaults empty to 0', () => {
@@ -286,5 +289,97 @@ describe('Frontend Component Tests', () => {
       expect(img.getAttribute('src')).toContain('rprg-logo-no-text-white');
     });
     document.documentElement.classList.remove('dark');
+  });
+
+  it('VoiceNotesPanel groups notes by legal category, distinguishes AI Draft/Approved/Manual, and adds notes', async () => {
+    const onAddNote = vi.fn().mockResolvedValue();
+    const onUpdateNote = vi.fn().mockResolvedValue();
+    const onNarrateNotes = vi.fn();
+
+    render(
+      <VoiceNotesPanel
+        notes={[
+          {
+            id: 'n1',
+            category: 'Key observations',
+            content: 'Survey No. 112/B matches parent sale deed.',
+            sourceType: 'AI_DOCUMENT',
+            isAiDraft: true,
+            isApproved: false,
+            documentName: 'TitleDeed.pdf',
+            pageNumber: 2,
+          },
+          {
+            id: 'n2',
+            category: 'Risks and concerns',
+            content: 'Latest tax receipt is pending verification.',
+            sourceType: 'MANUAL',
+            isAiDraft: false,
+            isApproved: true,
+          },
+        ]}
+        onAddNote={onAddNote}
+        onUpdateNote={onUpdateNote}
+        onDeleteNote={vi.fn()}
+        onRegenerateNotes={vi.fn()}
+        onDownloadPdf={vi.fn()}
+        onNarrateNotes={onNarrateNotes}
+      />
+    );
+
+    expect(screen.getByText('Key observations')).toBeInTheDocument();
+    expect(screen.getByText('AI Draft')).toBeInTheDocument();
+    expect(screen.getByText('TitleDeed.pdf · p.2')).toBeInTheDocument();
+    expect(screen.getByText('Manual')).toBeInTheDocument();
+    expect(screen.getByText(/1 AI draft note pending authorized review/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTitle('Approve AI note'));
+    expect(onUpdateNote).toHaveBeenCalledWith('n1', { isApproved: true });
+
+    fireEvent.click(screen.getByRole('button', { name: /Read Notes/i }));
+    expect(onNarrateNotes).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Add$/i }));
+    fireEvent.change(screen.getByPlaceholderText(/Enter verified legal observation/i), {
+      target: { value: 'Verify EC for 30 years.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save Manual Note/i }));
+    await waitFor(() => {
+      expect(onAddNote).toHaveBeenCalledWith({
+        category: 'Key observations',
+        content: 'Verify EC for 30 years.',
+      });
+    });
+  });
+
+  it('VoicePlayerBar displays source badge, speed options, Play Full Session, and builds WS URL cleanly', () => {
+    const onPlayFullSession = vi.fn();
+    render(
+      <VoicePlayerBar
+        playlist={[
+          {
+            id: 'p1',
+            title: 'TitleDeed.pdf — Page 1',
+            sourceBadge: 'Doc Reading',
+            audioUrl: '',
+            isGenerated: true,
+          },
+        ]}
+        activeIndex={0}
+        playbackSpeed={1}
+        onSelectIndex={vi.fn()}
+        onPlaybackSpeedChange={vi.fn()}
+        onPlayFullSession={onPlayFullSession}
+      />
+    );
+    expect(screen.getByText('TitleDeed.pdf — Page 1')).toBeInTheDocument();
+    expect(screen.getByText('Doc Reading')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Play Full Session/i }));
+    expect(onPlayFullSession).toHaveBeenCalled();
+
+    const wsUrl = buildLiveWsUrl({ ticket: 'abc.def', sessionId: 's1', language: 'te-IN' });
+    expect(wsUrl).toContain('/api/v1/voice/live');
+    expect(wsUrl).toContain('ticket=abc.def');
+    expect(wsUrl).toContain('language=te-IN');
   });
 });

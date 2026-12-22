@@ -20,3 +20,4 @@ export { Job } from './Job.js';
 export { Notification } from './Notification.js';
 export { SystemSetting } from './SystemSetting.js';
 export { SchemaMigration } from './SchemaMigration.js';
+export { VoiceSession } from './VoiceSession.js';

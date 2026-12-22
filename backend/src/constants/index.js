@@ -221,3 +221,37 @@ export const PROPERTY_MEDIA_LIMITS = {
   MAX_IMAGES: 50,
   MAX_VIDEOS: 10,
 };
+
+export const VOICE_SUPPORTED_LANGUAGES = [
+  { code: 'en-IN', shortCode: 'en', label: 'English' },
+  { code: 'hi-IN', shortCode: 'hi', label: 'Hindi' },
+  { code: 'te-IN', shortCode: 'te', label: 'Telugu' },
+  { code: 'ta-IN', shortCode: 'ta', label: 'Tamil' },
+  { code: 'kn-IN', shortCode: 'kn', label: 'Kannada' },
+  { code: 'ml-IN', shortCode: 'ml', label: 'Malayalam' },
+  { code: 'mr-IN', shortCode: 'mr', label: 'Marathi' },
+];
+
+export const VOICE_NOTE_CATEGORIES = [
+  'Key observations',
+  'Legal findings',
+  'Property-related details',
+  'Important clauses',
+  'Identified discrepancies',
+  'Missing documents',
+  'Pending verifications',
+  'Risks and concerns',
+  'Recommendations',
+  'Follow-up actions',
+  'Final remarks',
+];
+
+export const VOICE_STUDIO_VOICES = [
+  { id: 'Kore', label: 'Kore (Clear / Firm)', gender: 'FEMALE', styleHint: 'Professional' },
+  { id: 'Aoede', label: 'Aoede (Composed)', gender: 'FEMALE', styleHint: 'Neutral' },
+  { id: 'Despina', label: 'Despina (Smooth)', gender: 'FEMALE', styleHint: 'Conversational' },
+  { id: 'Charon', label: 'Charon (Informative)', gender: 'MALE', styleHint: 'Professional' },
+  { id: 'Orus', label: 'Orus (Authoritative)', gender: 'MALE', styleHint: 'Professional' },
+  { id: 'Iapetus', label: 'Iapetus (Measured)', gender: 'MALE', styleHint: 'Neutral' },
+  { id: 'Puck', label: 'Puck (Clear / Approachable)', gender: 'MALE', styleHint: 'Conversational' },
+];

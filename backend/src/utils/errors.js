@@ -62,7 +62,7 @@ export class RateLimitError extends AppError {
 }
 
 export class ServiceUnavailableError extends AppError {
-  constructor(message = 'Required service is currently unavailable.') {
-    super(503, 'SERVICE_UNAVAILABLE', message);
+  constructor(message = 'Required service is currently unavailable.', code = 'SERVICE_UNAVAILABLE') {
+    super(503, code, message);
   }
 }

@@ -877,6 +877,39 @@ async function resolveLaunchOptions() {
   );
 }
 
+export async function renderCustomHtmlToPdf(html, { landscape = false, footerRightLabel = '' } = {}) {
+  const launchOptions = await resolveLaunchOptions();
+  const browser = await puppeteer.launch(launchOptions);
+
+  try {
+    const page = await browser.newPage();
+    await page.setRequestInterception(true);
+    page.on('request', (req) => {
+      const url = req.url();
+      if (url.startsWith('data:') || url === 'about:blank') {
+        req.continue();
+      } else {
+        req.abort();
+      }
+    });
+
+    await page.setContent(html, { waitUntil: 'domcontentloaded' });
+    const safeLabel = escapeHtml(footerRightLabel || '');
+    const pdfBuffer = await page.pdf({
+      format: 'A4',
+      landscape: Boolean(landscape),
+      printBackground: true,
+      displayHeaderFooter: true,
+      headerTemplate: '<div></div>',
+      footerTemplate: `<div style="font-size:8px;width:100%;display:flex;justify-content:space-between;padding:0 12mm;color:#737379;"><span>${safeLabel}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`,
+      margin: { top: '12mm', right: '12mm', bottom: '14mm', left: '12mm' },
+    });
+    return Buffer.from(pdfBuffer);
+  } finally {
+    await browser.close();
+  }
+}
+
 export async function generatePdfBuffer({
   snapshotData,
   templateCode,

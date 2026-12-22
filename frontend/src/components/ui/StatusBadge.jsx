@@ -61,6 +61,21 @@ const STATUS_CONFIG = {
     classes: 'bg-surface-hover dark:bg-white/[0.06] text-ink-secondary',
     dot: 'bg-ink-muted',
   },
+  IN_PROGRESS: {
+    label: 'In Progress',
+    classes: 'bg-info-bg text-info',
+    dot: 'bg-info',
+  },
+  REVIEWED: {
+    label: 'Reviewed',
+    classes: 'bg-success-bg text-success',
+    dot: 'bg-success',
+  },
+  COMPLETED: {
+    label: 'Completed',
+    classes: 'bg-success-bg text-success',
+    dot: 'bg-success',
+  },
   ACTIVE: {
     label: 'Active',
     classes: 'bg-success-bg text-success',

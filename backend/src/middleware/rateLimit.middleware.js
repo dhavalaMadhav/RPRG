@@ -48,3 +48,9 @@ export const apiRateLimiter = createLimiter({
   max: 300,
   message: 'Too many API requests. Please slow down.',
 });
+
+export const aiRateLimiter = createLimiter({
+  windowMs: 5 * 60 * 1000,
+  max: 90,
+  message: 'Too many AI processing requests. Please wait a moment before trying again.',
+});
