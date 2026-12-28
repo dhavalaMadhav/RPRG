@@ -3,7 +3,8 @@ import { User, Session, MfaCredential, PasswordResetToken, Role } from '../model
 import { verifyPassword, hashPassword, validatePasswordStrength } from '../security/authentication/password.js';
 import {
   signAccessToken,
-  signMfaChallengeToken,
+  // MFA temporarily disabled for simple sign-in:
+  // signMfaChallengeToken,
   verifyMfaChallengeToken,
   generateRefreshToken,
   hashToken,
@@ -206,6 +207,28 @@ export async function loginStepOne({ email, password }, req) {
 
   user.failedLoginAttempts = 0;
   user.lockedUntil = null;
+  // MFA temporarily disabled — complete simple sign-in directly and issue session
+  user.lastLoginAt = new Date();
+  user.lastLoginIp = req?.ip || '';
+  await user.save();
+
+  const sessionResult = await createSessionForUser(user, req);
+
+  await recordAuditEvent({
+    actor: user,
+    action: AUDIT_ACTIONS.LOGIN,
+    resourceType: 'AUTH',
+    resourceId: user._id,
+    description: 'Completed password sign-in (MFA temporarily disabled)',
+    req,
+  });
+
+  return {
+    mfaRequired: false,
+    ...sessionResult,
+  };
+
+  /* MFA temporarily disabled:
   await user.save();
 
   const mfaChallengeToken = signMfaChallengeToken({
@@ -223,6 +246,7 @@ export async function loginStepOne({ email, password }, req) {
       role: user.role,
     },
   };
+  */
 }
 
 export async function setupMfa({ challengeToken, userId = null }, req) {

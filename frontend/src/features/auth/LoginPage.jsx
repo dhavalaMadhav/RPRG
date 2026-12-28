@@ -4,13 +4,15 @@ import { Eye, EyeOff } from 'lucide-react';
 import { authApi } from '../../services/auth.api.js';
 import { extractApiError } from '../../services/apiClient.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useTheme } from '../../context/ThemeContext.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { BrandLogo } from '../../components/shared/BrandLogo.jsx';
 import { AuthBackdropLayout, UnderlineFloatingInput } from './AuthShell.jsx';
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, setMfaChallenge } = useAuth();
+  const { isAuthenticated, setUser /* , setMfaChallenge */ } = useAuth();
+  const { setTheme } = useTheme();
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -36,8 +38,28 @@ export function LoginPage() {
       } else {
         localStorage.removeItem('rprg_remember_email');
       }
+      // MFA temporarily disabled — confirm session cookies persisted and enter dashboard directly
+      /*
       setMfaChallenge(res);
       navigate('/mfa');
+      */
+      let verifiedUser = res.user;
+      try {
+        verifiedUser = await authApi.me();
+      } catch (meErr) {
+        if (!meErr?.response) {
+          setError(extractApiError(meErr, 'Unable to verify session due to a network error.'));
+        } else {
+          setError(
+            'Sign-in succeeded, but your browser did not retain the session cookie. Ensure cookies are enabled and backend CORS/proxy settings are configured.'
+          );
+        }
+        return;
+      }
+
+      setTheme('light');
+      setUser(verifiedUser);
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(extractApiError(err, 'Unable to sign in. Check your credentials.'));
     } finally {
@@ -56,7 +78,8 @@ export function LoginPage() {
           Secure Employee Access
         </h1>
         <p className="text-[13px] text-ink-secondary leading-[1.45]">
-          Sign in with your firm credentials. Multi-factor authentication is required.
+          Sign in with your firm credentials.
+          {/* Multi-factor authentication is required. */}
         </p>
       </div>
 
@@ -118,7 +141,8 @@ export function LoginPage() {
         </div>
 
         <Button type="submit" loading={loading} className="w-full !rounded-[13px]" size="lg">
-          Continue to MFA
+          Sign In
+          {/* Continue to MFA */}
         </Button>
       </form>
 

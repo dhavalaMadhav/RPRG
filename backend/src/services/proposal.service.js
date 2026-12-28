@@ -773,11 +773,13 @@ export async function revealKycField({ proposalId, kycRecordId, field, reason },
     throw new ValidationError('A documented reason (at least 5 characters) is required to reveal sensitive KYC data.');
   }
 
+  /* MFA step-up check temporarily disabled while MFA is turned off:
   // Require recent MFA step-up verification within last 15 minutes
   const stepUpAgeMs = actor.lastStepUpAt ? Date.now() - new Date(actor.lastStepUpAt).getTime() : Infinity;
   if (stepUpAgeMs > 15 * 60 * 1000) {
     throw new ForbiddenError('Recent MFA verification is required before revealing sensitive KYC data.', 'STEP_UP_REQUIRED');
   }
+  */
 
   const proposal = await LoanProposal.findOne({ _id: proposalId, deletedAt: null }).lean();
   if (!proposal) throw new NotFoundError('Loan proposal not found.');

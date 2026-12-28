@@ -32,6 +32,8 @@ export function VoicePlayerBar({
   onError,
 }) {
   const audioRef = useRef(null);
+  const failedSynthKeysRef = useRef(new Set());
+  const inFlightSynthRef = useRef(new Map());
   const [isPlaying, setIsPlaying] = useState(false);
   const [loadingAudio, setLoadingAudio] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -98,7 +100,21 @@ export function VoicePlayerBar({
 
         // Progressive on-demand segment synthesis if item hasn't been generated yet
         if (!itemIsGenerated && itemTrackId && synthFn) {
-          const updatedTrack = await synthFn(itemTrackId, itemPlannedIndex);
+          const synthKey = `${itemTrackId}:${itemPlannedIndex}`;
+          if (failedSynthKeysRef.current.has(synthKey)) {
+            return;
+          }
+          let synthPromise = inFlightSynthRef.current.get(synthKey);
+          if (!synthPromise) {
+            synthPromise = synthFn(itemTrackId, itemPlannedIndex).catch((synthErr) => {
+              failedSynthKeysRef.current.add(synthKey);
+              throw synthErr;
+            }).finally(() => {
+              inFlightSynthRef.current.delete(synthKey);
+            });
+            inFlightSynthRef.current.set(synthKey, synthPromise);
+          }
+          const updatedTrack = await synthPromise;
           const matchedSeg = updatedTrack?.segments?.find(
             (s) => s.index === itemPlannedIndex
           );
@@ -122,7 +138,17 @@ export function VoicePlayerBar({
         // Lookahead prefetch next progressive TTS segment cleanly in background
         const nextItem = curPlaylist[curIndex + 1];
         if (nextItem && !nextItem.isGenerated && nextItem.trackId && synthFn) {
-          synthFn(nextItem.trackId, nextItem.plannedIndex).catch(() => {});
+          const nextKey = `${nextItem.trackId}:${nextItem.plannedIndex}`;
+          if (!failedSynthKeysRef.current.has(nextKey) && !inFlightSynthRef.current.has(nextKey)) {
+            const p = synthFn(nextItem.trackId, nextItem.plannedIndex)
+              .catch(() => {
+                failedSynthKeysRef.current.add(nextKey);
+              })
+              .finally(() => {
+                inFlightSynthRef.current.delete(nextKey);
+              });
+            inFlightSynthRef.current.set(nextKey, p);
+          }
         }
       } catch (err) {
         if (!cancelled) {

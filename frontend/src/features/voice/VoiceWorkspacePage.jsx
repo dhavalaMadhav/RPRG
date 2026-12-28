@@ -753,7 +753,7 @@ export function VoiceWorkspacePage() {
   }
 
   return (
-    <div className="flex flex-col gap-3.5 lg:h-[calc(100vh-118px)]">
+    <div className="flex flex-col gap-3.5 lg:min-h-[calc(100vh-118px)]">
       {/* Top Session Header */}
       <div className="bg-surface dark:bg-[#0F0F0F] border border-line rounded-[10px] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0 flex-1">

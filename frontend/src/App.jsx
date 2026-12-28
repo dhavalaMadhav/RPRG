@@ -9,7 +9,8 @@ import { PERMISSIONS } from './constants/index.js';
 
 import { LandingPage } from './features/landing/LandingPage.jsx';
 import { LoginPage } from './features/auth/LoginPage.jsx';
-import { MfaPage } from './features/auth/MfaPage.jsx';
+// MFA temporarily disabled for simple sign-in:
+// import { MfaPage } from './features/auth/MfaPage.jsx';
 import { ForgotPasswordPage, ResetPasswordPage } from './features/auth/ForgotPasswordPage.jsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.jsx';
 import { PropertyListPage } from './features/properties/PropertyListPage.jsx';
@@ -55,7 +56,9 @@ export function App() {
               <Routes>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<LoginPage />} />
+                {/* MFA temporarily disabled for simple sign-in:
                 <Route path="/mfa" element={<MfaPage />} />
+                */}
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
 

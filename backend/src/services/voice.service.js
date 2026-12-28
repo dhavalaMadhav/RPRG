@@ -616,9 +616,15 @@ export async function extractSessionDocument({ sessionId, docId, user }) {
       originalFileName: doc.originalFileName,
     });
 
-    doc.extractionStatus = 'READY';
-    doc.errorMessage = '';
-    doc.extractedText = {
+    // Re-fetch latest session document to avoid VersionError if concurrent updates/deletes occurred during Gemini extraction
+    const latestSession = await VoiceSession.findOne({ _id: sessionId, deletedAt: null });
+    if (!latestSession) throw new NotFoundError('Voice session was removed while extracting.');
+    const latestDoc = latestSession.documents.id(docId);
+    if (!latestDoc) throw new NotFoundError('Document was removed while extracting.');
+
+    latestDoc.extractionStatus = 'READY';
+    latestDoc.errorMessage = '';
+    latestDoc.extractedText = {
       fullText: extracted.fullText,
       pageCount: extracted.pageCount,
       documentType: extracted.documentType,
@@ -628,15 +634,22 @@ export async function extractSessionDocument({ sessionId, docId, user }) {
       extractedAt: new Date(),
       modelUsed: extracted.modelUsed,
     };
-    session.updatedBy = user.id;
-    session.version += 1;
-    await session.save();
+    latestSession.updatedBy = user.id;
+    latestSession.version += 1;
+    await latestSession.save();
 
-    return serializeVoiceSession(session).documents.find((d) => d.id === String(doc._id));
+    return serializeVoiceSession(latestSession).documents.find((d) => d.id === String(latestDoc._id));
   } catch (err) {
-    doc.extractionStatus = 'FAILED';
-    doc.errorMessage = err.message || 'Document text extraction failed.';
-    await session.save();
+    // Only mark FAILED if the session and document still exist and haven't been removed concurrently
+    if (!(err instanceof NotFoundError)) {
+      const latestSession = await VoiceSession.findOne({ _id: sessionId, deletedAt: null }).catch(() => null);
+      const latestDoc = latestSession?.documents?.id(docId);
+      if (latestSession && latestDoc) {
+        latestDoc.extractionStatus = 'FAILED';
+        latestDoc.errorMessage = err.message || 'Document text extraction failed.';
+        await latestSession.save().catch(() => {});
+      }
+    }
     throw err;
   }
 }

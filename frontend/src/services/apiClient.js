@@ -150,7 +150,8 @@ export function classifyApiError(err, fallback = 'An unexpected error occurred.'
   const status = err?.response?.status;
 
   if (err?.response) {
-    if ([502, 503, 504].includes(status)) {
+    const apiMessage = err.response.data?.error?.message;
+    if ([502, 503, 504].includes(status) && !apiMessage) {
       return {
         category: 'COLD_START_OR_UNAVAILABLE',
         message: 'The server is waking up or temporarily unavailable. Please wait a few seconds and try again.',
@@ -158,7 +159,7 @@ export function classifyApiError(err, fallback = 'An unexpected error occurred.'
     }
     return {
       category: status === 401 || status === 403 ? 'AUTH_ERROR' : 'HTTP_ERROR',
-      message: err.response.data?.error?.message || err.message || fallback,
+      message: apiMessage || err.message || fallback,
     };
   }
 

@@ -2,24 +2,25 @@ import { Router } from 'express';
 import { z } from 'zod';
 import {
   loginStepOne,
-  setupMfa,
-  verifyMfaLogin,
-  verifyMfaRecovery,
+  // MFA temporarily disabled:
+  // setupMfa,
+  // verifyMfaLogin,
+  // verifyMfaRecovery,
   refreshSession,
   logoutSession,
   logoutAllSessions,
   changePassword,
   requestPasswordReset,
   resetPasswordWithToken,
-  verifyStepUpMfa,
-  regenerateRecoveryCodes,
+  // verifyStepUpMfa,
+  // regenerateRecoveryCodes,
   setAuthCookies,
   clearAuthCookies,
 } from '../services/auth.service.js';
 import { Session, User } from '../models/index.js';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { validateRequest } from '../middleware/validate.middleware.js';
-import { authRateLimiter, mfaRateLimiter } from '../middleware/rateLimit.middleware.js';
+import { authRateLimiter /* , mfaRateLimiter */ } from '../middleware/rateLimit.middleware.js';
 import { sendSuccess } from '../utils/response.js';
 
 const router = Router();
@@ -36,13 +37,21 @@ router.post(
   async (req, res, next) => {
     try {
       const result = await loginStepOne(req.body, req);
-      sendSuccess(res, result);
+      // MFA temporarily disabled — set session cookies directly on simple sign-in
+      setAuthCookies(res, result, req);
+      sendSuccess(res, {
+        mfaRequired: false,
+        user: result.user,
+        csrfToken: result.csrfToken,
+      });
+      // sendSuccess(res, result);
     } catch (err) {
       next(err);
     }
   }
 );
 
+/* MFA routes temporarily disabled for simple sign-in
 router.post(
   '/mfa/setup',
   mfaRateLimiter,
@@ -145,6 +154,7 @@ router.post('/mfa/recovery-codes', authenticate, async (req, res, next) => {
     next(err);
   }
 });
+*/
 
 router.post('/refresh', async (req, res, next) => {
   try {

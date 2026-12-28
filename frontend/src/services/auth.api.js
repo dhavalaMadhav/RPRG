@@ -1,7 +1,12 @@
 import { apiClient, setCsrfToken, clearCsrfToken } from './apiClient.js';
 
 export const authApi = {
-  login: (payload) => apiClient.post('/auth/login', payload).then((r) => r.data.data),
+  login: (payload) =>
+    apiClient.post('/auth/login', payload).then((r) => {
+      if (r.data?.data?.csrfToken) setCsrfToken(r.data.data.csrfToken);
+      return r.data.data;
+    }),
+  /* MFA API helpers temporarily disabled for simple sign-in:
   setupMfa: (mfaChallengeToken) =>
     apiClient.post('/auth/mfa/setup', { mfaChallengeToken }).then((r) => r.data.data),
   verifyMfa: (payload) =>
@@ -16,6 +21,7 @@ export const authApi = {
     }),
   stepUpMfa: (code) => apiClient.post('/auth/mfa/step-up', { code }).then((r) => r.data.data),
   regenerateRecoveryCodes: () => apiClient.post('/auth/mfa/recovery-codes').then((r) => r.data.data),
+  */
   refresh: () =>
     apiClient.post('/auth/refresh').then((r) => {
       if (r.data?.data?.csrfToken) setCsrfToken(r.data.data.csrfToken);

@@ -6,7 +6,8 @@ import { Dialog } from '../ui/Dialog.jsx';
 import { ValidationFeedback } from '../ui/ValidationFeedback.jsx';
 import { INFORMATION_STATUS_OPTIONS } from '../../constants/index.js';
 import { proposalsApi } from '../../services/proposals.api.js';
-import { authApi } from '../../services/auth.api.js';
+// MFA step-up temporarily disabled:
+// import { authApi } from '../../services/auth.api.js';
 import { extractApiError } from '../../services/apiClient.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import {
@@ -21,7 +22,8 @@ export function KYCMatrix({ records = [], onChange, readOnly = false, proposalId
   const fileInputsRef = useRef({});
 
   const [revealTarget, setRevealTarget] = useState(null);
-  const [mfaCode, setMfaCode] = useState('');
+  // MFA step-up temporarily disabled:
+  // const [mfaCode, setMfaCode] = useState('');
   const [reason, setReason] = useState('');
   const [revealedValue, setRevealedValue] = useState('');
   const [revealing, setRevealing] = useState(false);
@@ -130,9 +132,11 @@ export function KYCMatrix({ records = [], onChange, readOnly = false, proposalId
     if (!revealTarget || !proposalId) return;
     setRevealing(true);
     try {
+      /* MFA step-up temporarily disabled:
       if (mfaCode.trim()) {
         await authApi.stepUpMfa(mfaCode.trim());
       }
+      */
       const res = await proposalsApi.revealKyc(revealTarget.kycId, {
         proposalId,
         field: revealTarget.field,
@@ -197,7 +201,7 @@ export function KYCMatrix({ records = [], onChange, readOnly = false, proposalId
                               setRevealTarget({ kycId: row._id, field: 'PAN', label: row.partyLabel });
                               setRevealedValue('');
                               setReason('');
-                              setMfaCode('');
+                              // setMfaCode('');
                             }}
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -398,12 +402,12 @@ export function KYCMatrix({ records = [], onChange, readOnly = false, proposalId
         )}
       </Dialog>
 
-      {/* Authorized MFA Reveal Dialog */}
+      {/* Authorized Reveal Dialog (MFA step-up temporarily disabled) */}
       <Dialog
         open={Boolean(revealTarget)}
         onClose={() => setRevealTarget(null)}
         title={`Reveal ${revealTarget?.field} (${revealTarget?.label})`}
-        description="Sensitive reveal requires recent MFA verification and a documented reason. This access is permanently audited."
+        description="Sensitive reveal requires a documented reason. This access is permanently audited."
       >
         {revealedValue ? (
           <div className="space-y-4">
@@ -419,6 +423,7 @@ export function KYCMatrix({ records = [], onChange, readOnly = false, proposalId
           </div>
         ) : (
           <form onSubmit={handleRevealSubmit} className="space-y-4">
+            {/* MFA step-up temporarily disabled:
             <Input
               label="Current 6-digit MFA Code"
               required
@@ -426,6 +431,7 @@ export function KYCMatrix({ records = [], onChange, readOnly = false, proposalId
               onChange={(e) => setMfaCode(e.target.value)}
               placeholder="123456"
             />
+            */}
             <Input
               label="Reason for Reveal"
               required

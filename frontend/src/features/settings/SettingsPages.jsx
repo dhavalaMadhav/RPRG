@@ -36,7 +36,8 @@ export function SettingsPage() {
   const [mobile, setMobile] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [recoveryCodes, setRecoveryCodes] = useState(null);
+  // MFA temporarily disabled:
+  // const [recoveryCodes, setRecoveryCodes] = useState(null);
   const [dateFormat, setDateFormat] = useState('DD MMM YYYY');
   const [defaultReportLanguage, setDefaultReportLanguage] = useState('en');
   const [recordsPerPage, setRecordsPerPage] = useState(20);
@@ -99,7 +100,7 @@ export function SettingsPage() {
 
   const tabs = [
     { to: '/settings/profile', key: 'profile', label: 'Profile' },
-    { to: '/settings/security', key: 'security', label: 'Security & MFA' },
+    { to: '/settings/security', key: 'security', label: 'Security' },
     { to: '/settings/appearance', key: 'appearance', label: 'Appearance' },
     { to: '/settings/preferences', key: 'preferences', label: 'Preferences & Info' },
   ];
@@ -195,6 +196,7 @@ export function SettingsPage() {
             <Button type="submit" loading={passMut.isPending}>Update Password</Button>
           </form>
 
+          {/* MFA recovery codes temporarily disabled:
           <div className="bg-surface border border-line rounded-xl p-6 space-y-3">
             <h3 className="text-base font-semibold">MFA Recovery Codes</h3>
             <p className="text-xs text-ink-secondary">
@@ -217,6 +219,7 @@ export function SettingsPage() {
               </div>
             )}
           </div>
+          */}
 
           <div className="bg-surface border border-line rounded-xl p-6 space-y-3">
             <div className="flex items-center justify-between">

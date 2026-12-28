@@ -602,9 +602,6 @@ export async function synthesizeSpeechSegmentWithGemini({
   text,
   languageCode = 'en-IN',
   voiceName = 'Kore',
-  style = 'PROFESSIONAL',
-  speakingSpeed = 1.0,
-  tone = 'Clear Legal',
 }) {
   const env = getEnv();
   const model = env.GEMINI_TTS_MODEL;
@@ -615,13 +612,6 @@ export async function synthesizeSpeechSegmentWithGemini({
     throw new ValidationError('Text content is required for speech synthesis.');
   }
 
-  const paceDesc =
-    speakingSpeed <= 0.85
-      ? 'measured and unhurried pace'
-      : speakingSpeed >= 1.2
-        ? 'brisk, crisp pace'
-        : 'steady, natural pace';
-  const styleLabel = String(style || 'PROFESSIONAL').toLowerCase();
   const langIso = String(languageCode || 'en-IN').split('-')[0];
 
   try {
@@ -638,7 +628,7 @@ export async function synthesizeSpeechSegmentWithGemini({
         },
       ],
       config: {
-        systemInstruction: `Read only the user text aloud verbatim with ${styleLabel} legal narration tone (${tone}) at a ${paceDesc}. Do not add commentary or skip text.`,
+        // Note: Gemini TTS models reject systemInstruction with 400 "Developer instruction is not enabled for this model".
         responseModalities: ['AUDIO'],
         speechConfig: {
           languageCode: langIso,
